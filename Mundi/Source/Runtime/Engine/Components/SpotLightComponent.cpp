@@ -124,7 +124,7 @@ void USpotLightComponent::OnTransformUpdated()
 
 void USpotLightComponent::OnRegister(UWorld* InWorld)
 {
-	Super_t::OnRegister(InWorld);
+	ULightComponent::OnRegister(InWorld);
 	SpriteComponent->SetTextureName(GDataDir + "/UI/Icons/SpotLight_64x.png");
 
 	// Create Direction Gizmo if not already created
