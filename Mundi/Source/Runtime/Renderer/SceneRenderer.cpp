@@ -81,10 +81,8 @@ void FSceneRenderer::Render()
 		View->ViewMode == EViewModeIndex::VMI_Lit_Phong)
 	{
 		GWorld->GetLightManager()->UpdateLightBuffer(RHIDevice);	//라이트 구조체 버퍼 업데이트, 바인딩
-		PerformTileLightCulling();	// 타일 기반 라이트 컬링 수행
 		RenderLitPath();
 		RenderPostProcessingPasses();	// 후처리 체인 실행
-		RenderTileCullingDebug();	// 타일 컬링 디버그 시각화 draw
 	}
 	else if (View->ViewMode == EViewModeIndex::VMI_Unlit)
 	{
@@ -352,63 +350,6 @@ void FSceneRenderer::GatherVisibleProxies()
 	for (AActor* Actor : World->GetActors())
 	{
 		CollectComponentsFromActor(Actor, false);
-	}
-}
-
-void FSceneRenderer::PerformTileLightCulling()
-{
-	if (!TileLightCuller)
-		return;
-
-	// ShowFlag 확인
-	URenderSettings& RenderSettings = World->GetRenderSettings();
-	bool bTileCullingEnabled = RenderSettings.IsShowFlagEnabled(EEngineShowFlags::SF_TileCulling);
-
-	// 뷰포트 크기 가져오기
-	UINT ViewportWidth = static_cast<UINT>(View->ViewRect.Width());
-	UINT ViewportHeight = static_cast<UINT>(View->ViewRect.Height());
-
-	// 타일 컬링이 활성화된 경우에만 컬링 수행
-	if (bTileCullingEnabled)
-	{
-		// PointLight와 SpotLight 정보 수집
-		TArray<FPointLightInfo>& PointLights = GWorld->GetLightManager()->GetPointLightInfoList();
-		TArray<FSpotLightInfo>& SpotLights = GWorld->GetLightManager()->GetSpotLightInfoList();
-
-		// 타일 컬링 수행
-		TileLightCuller->CullLights(
-			PointLights,
-			SpotLights,
-			View->ViewMatrix,
-			View->ProjectionMatrix,
-			View->ZNear,
-			View->ZFar,
-			ViewportWidth,
-			ViewportHeight
-		);
-
-		// 통계를 전역 매니저에 업데이트
-		FTileCullingStatManager::GetInstance().UpdateStats(TileLightCuller->GetStats());
-	}
-
-	// 타일 컬링 상수 버퍼 업데이트
-	uint32 TileSize = RenderSettings.GetTileSize();
-	FTileCullingBufferType TileCullingBuffer;
-	TileCullingBuffer.TileSize = TileSize;
-	TileCullingBuffer.TileCountX = (ViewportWidth + TileSize - 1) / TileSize;
-	TileCullingBuffer.TileCountY = (ViewportHeight + TileSize - 1) / TileSize;
-	TileCullingBuffer.bUseTileCulling = bTileCullingEnabled ? 1 : 0;  // ShowFlag에 따라 설정
-
-	RHIDevice->SetAndUpdateConstantBuffer(TileCullingBuffer);
-
-	// Structured Buffer SRV를 t2 슬롯에 바인딩 (타일 컬링 활성화 시에만)
-	if (bTileCullingEnabled)
-	{
-		ID3D11ShaderResourceView* TileLightIndexSRV = TileLightCuller->GetLightIndexBufferSRV();
-		if (TileLightIndexSRV)
-		{
-			RHIDevice->GetDeviceContext()->PSSetShaderResources(2, 1, &TileLightIndexSRV);
-		}
 	}
 }
 
@@ -708,61 +649,6 @@ void FSceneRenderer::RenderSceneDepthPostProcess()
 
 	// 모든 작업이 성공적으로 끝났으므로 Commit 호출
 	// 이제 소멸자는 버퍼 스왑을 되돌리지 않고, SRV 해제 작업만 수행함
-	SwapGuard.Commit();
-}
-
-void FSceneRenderer::RenderTileCullingDebug()
-{
-	// SF_TileCullingDebug가 비활성화되어 있으면 아무것도 하지 않음
-	if (!World->GetRenderSettings().IsShowFlagEnabled(EEngineShowFlags::SF_TileCullingDebug))
-	{
-		return;
-	}
-
-	// Swap 가드 객체 생성: 스왑을 수행하고, 소멸 시 SRV를 자동 해제하도록 설정
-	// t0 (SceneColorSource), t2 (TileLightIndices) 사용
-	FSwapGuard SwapGuard(RHIDevice, 0, 1);
-
-	// 렌더 타겟 설정 (Depth 없이 SceneColor에 블렌딩)
-	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTargetWithoutDepth);
-
-	// Depth State: Depth Test/Write 모두 OFF
-	RHIDevice->OMSetDepthStencilState(EComparisonFunc::Always);
-	RHIDevice->OMSetBlendState(false);
-
-	// 셰이더 설정
-	UShader* FullScreenTriangleVS = UResourceManager::GetInstance().Load<UShader>("Shaders/Utility/FullScreenTriangle_VS.hlsl");
-	UShader* TileDebugPS = UResourceManager::GetInstance().Load<UShader>("Shaders/PostProcess/TileDebugVisualization_PS.hlsl");
-	if (!FullScreenTriangleVS || !FullScreenTriangleVS->GetVertexShader() || !TileDebugPS || !TileDebugPS->GetPixelShader())
-	{
-		UE_LOG("TileDebugVisualization 셰이더 없음!\n");
-		return;
-	}
-	RHIDevice->PrepareShader(FullScreenTriangleVS, TileDebugPS);
-
-	// 텍스처 관련 설정
-	ID3D11ShaderResourceView* SceneSRV = RHIDevice->GetSRV(RHI_SRV_Index::SceneColorSource);
-	ID3D11SamplerState* SamplerState = RHIDevice->GetSamplerState(RHI_Sampler_Index::LinearClamp);
-	if (!SceneSRV || !SamplerState)
-	{
-		UE_LOG("TileDebugVisualization: Scene SRV or Sampler is null!\n");
-		return;
-	}
-
-	// t0: 원본 씬 텍스처
-	RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 1, &SceneSRV);
-	RHIDevice->GetDeviceContext()->PSSetSamplers(0, 1, &SamplerState);
-
-	// t2: 타일 라이트 인덱스 버퍼 (이미 PerformTileLightCulling에서 바인딩됨)
-	// 별도 바인딩 불필요, 유지됨
-
-	// b11: 타일 컬링 상수 버퍼 (이미 PerformTileLightCulling에서 설정됨)
-	// 별도 업데이트 불필요, 유지됨
-
-	// 전체 화면 쿼드 그리기
-	RHIDevice->DrawFullScreenQuad();
-
-	// 모든 작업이 성공적으로 끝났으므로 Commit 호출
 	SwapGuard.Commit();
 }
 

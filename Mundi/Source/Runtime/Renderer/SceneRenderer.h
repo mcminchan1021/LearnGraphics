@@ -82,9 +82,6 @@ private:
 	/** @brief 씬을 순회하며 컬링을 통과한 모든 렌더링 대상을 수집합니다. */
 	void GatherVisibleProxies();
 
-	/** @brief 타일 기반 라이트 컬링을 수행하고 Structured Buffer를 업데이트합니다. */
-	void PerformTileLightCulling();
-
 	/** @brief 불투명(Opaque) 객체들을 렌더링하는 패스입니다. */
 	void RenderOpaquePass(EViewModeIndex InRenderViewMode);
 
@@ -95,7 +92,6 @@ private:
 
 	void RenderPostProcessingPasses();
 	void RenderSceneDepthPostProcess();
-	void RenderTileCullingDebug();
 
 	/** @brief 그리드 등 에디터 전용 객체들을 렌더링하는 패스입니다. */
 	void RenderEditorPrimitivesPass();
