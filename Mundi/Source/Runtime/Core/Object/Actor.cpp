@@ -389,7 +389,6 @@ void AActor::AddActorLocalLocation(const FVector& DeltaLocation)
 void AActor::SetActorHiddenInEditor(bool bNewHidden)
 {
 	bHiddenInEditor = bNewHidden; 
-	GWorld->GetLightManager()->SetDirtyFlag();
 }
 
 bool AActor::IsActorVisible() const

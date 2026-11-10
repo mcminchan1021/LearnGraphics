@@ -28,8 +28,6 @@ FAmbientLightInfo UAmbientLightComponent::GetLightInfo() const
 void UAmbientLightComponent::UpdateLightData()
 {
 	Super::UpdateLightData();
-	// 환경광 특화 업데이트 로직
-	GWorld->GetLightManager()->UpdateLight(this);
 }
 
 void UAmbientLightComponent::OnTransformUpdated()

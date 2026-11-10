@@ -69,8 +69,6 @@ void UDirectionalLightComponent::OnUnregister()
 void UDirectionalLightComponent::UpdateLightData()
 {
 	Super::UpdateLightData();
-	// 방향성 라이트 특화 업데이트 로직
-	GWorld->GetLightManager()->UpdateLight(this);
 	// Update direction gizmo to reflect any changes
 	UpdateDirectionGizmo();
 }
@@ -78,7 +76,6 @@ void UDirectionalLightComponent::UpdateLightData()
 void UDirectionalLightComponent::OnTransformUpdated()
 {
 	Super::OnTransformUpdated();
-	GWorld->GetLightManager()->UpdateLight(this);
 }
 
 void UDirectionalLightComponent::OnSerialized()

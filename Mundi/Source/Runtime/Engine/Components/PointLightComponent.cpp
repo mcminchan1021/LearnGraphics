@@ -35,14 +35,11 @@ FPointLightInfo UPointLightComponent::GetLightInfo() const
 void UPointLightComponent::UpdateLightData()
 {
 	Super::UpdateLightData();
-	// 점광원 특화 업데이트 로직
-	GWorld->GetLightManager()->UpdateLight(this);
 }
 
 void UPointLightComponent::OnTransformUpdated()
 {
 	Super::OnTransformUpdated();
-	GWorld->GetLightManager()->UpdateLight(this);
 }
 
 

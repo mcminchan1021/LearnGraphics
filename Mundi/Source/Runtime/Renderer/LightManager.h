@@ -64,24 +64,24 @@ public:
     void Release();
 
     void UpdateLightBuffer(D3D11RHI* RHIDevice);
-    void SetDirtyFlag();
+    
 
     TArray<FPointLightInfo>& GetPointLightInfoList() { return PointLightInfoList; }
     TArray<FSpotLightInfo>& GetSpotLightInfoList() { return SpotLightInfoList; }
 
-    template<typename T>
-    void RegisterLight(T* LightComponent);
-    template<typename T>
-    void DeRegisterLight(T* LightComponent);
-    template<typename T>
-    void UpdateLight(T* LightComponent);
+    void RegisterLight(USpotLightComponent* LightComponent);
+    void RegisterLight(UPointLightComponent* LightComponent);
+    void RegisterLight(UDirectionalLightComponent* LightComponent);
+    void RegisterLight(UAmbientLightComponent* LightComponent);
+
+    void DeRegisterLight(USpotLightComponent* LightComponent);
+    void DeRegisterLight(UPointLightComponent* LightComponent);
+    void DeRegisterLight(UDirectionalLightComponent* LightComponent);
+    void DeRegisterLight(UAmbientLightComponent* LightComponent);
+
 
     void ClearAllLightList();
 private:
-
-    bool bHaveToUpdate = true;
-    bool bPointLightDirty = true;
-    bool bSpotLightDirty = true;
 
     //structured buffer
     ID3D11Buffer* PointLightBuffer = nullptr;
@@ -90,7 +90,7 @@ private:
     ID3D11ShaderResourceView* SpotLightBufferSRV = nullptr;
 
     TArray<UAmbientLightComponent*> AmbientLightList;
-    TArray<UDirectionalLightComponent*> DIrectionalLightList;
+    TArray<UDirectionalLightComponent*> DirectionalLightList;
     TArray<UPointLightComponent*> PointLightList;
     TArray<USpotLightComponent*> SpotLightList;
 
@@ -100,21 +100,5 @@ private:
 
     //이미 레지스터된 라이트인지 확인하는 용도
     TSet<ULightComponent*> LightComponentList;
-    uint32 PointLightNum = 0;
-    uint32 SpotLightNum = 0;
 };
 
-template<> void FLightManager::RegisterLight<UAmbientLightComponent>(UAmbientLightComponent* LightComponent);
-template<> void FLightManager::RegisterLight<UDirectionalLightComponent>(UDirectionalLightComponent* LightComponent);
-template<> void FLightManager::RegisterLight<UPointLightComponent>(UPointLightComponent* LightComponent);
-template<> void FLightManager::RegisterLight<USpotLightComponent>(USpotLightComponent* LightComponent);
-
-template<> void FLightManager::DeRegisterLight<UAmbientLightComponent>(UAmbientLightComponent* LightComponent);
-template<> void FLightManager::DeRegisterLight<UDirectionalLightComponent>(UDirectionalLightComponent* LightComponent);
-template<> void FLightManager::DeRegisterLight<UPointLightComponent>(UPointLightComponent* LightComponent);
-template<> void FLightManager::DeRegisterLight<USpotLightComponent>(USpotLightComponent* LightComponent);
-
-template<> void FLightManager::UpdateLight<UAmbientLightComponent>(UAmbientLightComponent* LightComponent);
-template<> void FLightManager::UpdateLight<UDirectionalLightComponent>(UDirectionalLightComponent* LightComponent);
-template<> void FLightManager::UpdateLight<UPointLightComponent>(UPointLightComponent* LightComponent);
-template<> void FLightManager::UpdateLight<USpotLightComponent>(USpotLightComponent* LightComponent);
