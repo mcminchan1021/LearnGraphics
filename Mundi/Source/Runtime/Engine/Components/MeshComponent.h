@@ -10,6 +10,8 @@ public:
 
     UMeshComponent();
 
+    virtual void CollectShadowBatch(TArray<FMeshBatchElement>& OutMeshBatchElements) {};
+
 protected:
     ~UMeshComponent() override;
 

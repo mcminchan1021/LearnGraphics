@@ -31,12 +31,15 @@
 #include "DecalStatManager.h"
 #include "SceneRenderer.h"
 #include "SceneView.h"
+#include "ShadowRenderer.h"
 
 #include <Windows.h>
 
 URenderer::URenderer(D3D11RHI* InDevice) : RHIDevice(InDevice)
 {
 	InitializeLineBatch();
+	ShadowRenderer = std::make_unique<FShadowRenderer>();
+	ShadowRenderer->Initialize(InDevice);
 }
 
 URenderer::~URenderer()
@@ -111,6 +114,11 @@ UPrimitiveComponent* URenderer::GetPrimitiveCollided(int MouseX, int MouseY) con
 	if (PickedId == 0)
 		return nullptr;
 	return Cast<UPrimitiveComponent>(GUObjectArray[PickedId]);
+}
+
+FShadowRenderer& URenderer::GetShadowRenderer()
+{
+	return *ShadowRenderer;
 }
 
 void URenderer::InitializeLineBatch()

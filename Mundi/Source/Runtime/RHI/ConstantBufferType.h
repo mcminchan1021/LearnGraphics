@@ -31,6 +31,11 @@ struct PostProcessBufferType // b0
     float Padding; // 16바이트 정렬을 위한 패딩
 };
 
+struct ShadowLightVPType
+{
+    FMatrix VPMatrix;
+};
+
 struct FogBufferType // b2
 {
     float FogDensity;
@@ -158,6 +163,7 @@ constexpr bool TYPE##IsPS = PS;
 MACRO(ModelBufferType)              \
 MACRO(DecalBufferType)              \
 MACRO(PostProcessBufferType)        \
+MACRO(ShadowLightVPType)            \
 MACRO(FogBufferType)                \
 MACRO(FXAABufferType)               \
 MACRO(FPixelConstBufferType)        \
@@ -178,6 +184,7 @@ CONSTANT_BUFFER_LIST(STATIC_ASSERT_CBUFFER_ALIGNMENT)
 CONSTANT_BUFFER_INFO(ModelBufferType, 0, true, false)
 CONSTANT_BUFFER_INFO(PostProcessBufferType, 0, false, true)
 CONSTANT_BUFFER_INFO(ViewProjBufferType, 1, true, true) // b1 카메라 행렬 고정
+CONSTANT_BUFFER_INFO(ShadowLightVPType, 2, true, true)
 CONSTANT_BUFFER_INFO(FogBufferType, 2, false, true)
 CONSTANT_BUFFER_INFO(FXAABufferType, 2, false, true)
 CONSTANT_BUFFER_INFO(ColorBufferType, 3, true, true)   // b3 color

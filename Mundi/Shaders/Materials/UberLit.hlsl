@@ -28,22 +28,6 @@ struct FMaterial
 // --- 상수 버퍼 (Constant Buffers) ---
 // 조명과 StaticMeshShader 기능을 모두 지원하도록 확장
 
-// b0: ModelBuffer (VS) - ModelBufferType과 정확히 일치 (128 bytes)
-cbuffer ModelBuffer : register(b0)
-{
-    row_major float4x4 WorldMatrix;              // 64 bytes
-    row_major float4x4 WorldInverseTranspose;    // 64 bytes - 올바른 노멀 변환을 위함
-};
-
-// b1: ViewProjBuffer (VS) - ViewProjBufferType과 일치
-cbuffer ViewProjBuffer : register(b1)
-{
-    row_major float4x4 ViewMatrix;
-    row_major float4x4 ProjectionMatrix;
-    row_major float4x4 InverseViewMatrix;
-    row_major float4x4 InverseProjectionMatrix;
-};
-
 // b3: ColorBuffer (PS) - 색상 블렌딩/lerp용
 cbuffer ColorBuffer : register(b3)
 {
@@ -71,6 +55,8 @@ cbuffer PixelConstBuffer : register(b4)
 #include "../Common/LightStructures.hlsl"
 #include "../Common/LightingBuffers.hlsl"
 #include "../Common/LightingCommon.hlsl"
+#include "../Common/MVPConstantBuffer.hlsl"
+#include "../common/ShadowCal.hlsl"
 
 // --- 텍스처 및 샘플러 리소스 ---
 Texture2D g_DiffuseTexColor : register(t0);
@@ -209,7 +195,6 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     litColor += CalculateDirectionalLight(DirectionalLight, normal, viewDir, baseColor, true, specPower);
 
 
-    // 타일 컬링 비활성화: 모든 라이트 순회 (기존 방식)
     for (int i = 0; i < PointLightCount; i++)
     {
         litColor += CalculatePointLight(g_PointLightList[i], Input.WorldPos, normal, viewDir, baseColor, true, specPower);

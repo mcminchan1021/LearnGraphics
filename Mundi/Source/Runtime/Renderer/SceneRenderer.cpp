@@ -40,6 +40,7 @@
 #include "ResourceManager.h"
 #include "TileLightCuller.h"
 #include "LineComponent.h"
+#include "ShadowRenderer.h"
 
 FSceneRenderer::FSceneRenderer(UWorld* InWorld, FSceneView* InView, URenderer* InOwnerRenderer)
 	: World(InWorld)
@@ -121,8 +122,9 @@ void FSceneRenderer::Render()
 
 void FSceneRenderer::RenderLitPath()
 {
-	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTargetWithId);
 
+	
+	OwnerRenderer->GetShadowRenderer().RenderShadowPass(RHIDevice, &Proxies, GWorld->GetLightManager()->GetSpotLightInfoList());
 	// Base Pass
 	RenderOpaquePass(View->ViewMode);
 	RenderDecalPass();
@@ -353,30 +355,9 @@ void FSceneRenderer::GatherVisibleProxies()
 	}
 }
 
-void FSceneRenderer::PerformFrustumCulling()
-{
-	PotentiallyVisibleComponents.clear();	// 할 필요 없는데 명목적으로 초기화
-
-	// Todo: 프로스텀 컬링 수행, 추후 프로스텀 컬링이 컴포넌트 단위로 변경되면 적용
-
-	//World->GetPartitionManager()->FrustumQuery(ViewFrustum)
-
-	//for (AActor* Actor : World->GetActors())
-	//{
-	//	if (!Actor || Actor->GetActorHiddenInEditor()) continue;
-
-	//	// 절두체 컬링을 통과한 액터만 목록에 추가
-	//	if (ViewFrustum.Intersects(Actor->GetBounds()))
-	//	{
-	//		PotentiallyVisibleActors.Add(Actor);
-	//	}
-	//}
-}
 
 void FSceneRenderer::RenderOpaquePass(EViewModeIndex InRenderViewMode)
 {
-	TArray<FShaderMacro> ShaderMacros;
-
 	// --- 1. 수집 (Collect) ---
 	MeshBatchElements.Empty();
 	for (UMeshComponent* MeshComponent : Proxies.Meshes)
@@ -726,6 +707,17 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 
 	// RHI 상태 초기 설정 (Opaque Pass 기본값)
 	RHIDevice->OMSetDepthStencilState(EComparisonFunc::LessEqual); // 깊이 쓰기 ON
+	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTargetWithId);
+
+	D3D11_VIEWPORT Vp = {};
+	Vp.TopLeftX = (float)View->ViewRect.MinX;
+	Vp.TopLeftY = (float)View->ViewRect.MinY;
+	Vp.Width = (float)View->ViewRect.Width();
+	Vp.Height = (float)View->ViewRect.Height();
+	Vp.MinDepth = 0.0f;
+	Vp.MaxDepth = 1.0f;
+	RHIDevice->GetDeviceContext()->RSSetViewports(1, &Vp);
+
 
 	// PS 리소스 초기화
 	ID3D11ShaderResourceView* nullSRVs[2] = { nullptr, nullptr };

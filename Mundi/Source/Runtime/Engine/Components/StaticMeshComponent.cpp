@@ -146,6 +146,26 @@ void UStaticMeshComponent::CollectMeshBatches(TArray<FMeshBatchElement>& OutMesh
 	}
 }
 
+void UStaticMeshComponent::CollectShadowBatch(TArray<FMeshBatchElement>& OutMeshBatchElements)
+{
+
+	if (!StaticMesh || !StaticMesh->GetStaticMeshAsset())
+	{
+		return;
+	}
+	FMeshBatchElement BatchElement;
+
+	//그림자 렌더링 목적이면 섹션 구분이 필요 없음(재질이 의미가 없으니까), 쉐이더 머티리얼, ID도 패스. 피킹 목적이 아님.
+	BatchElement.VertexBuffer = StaticMesh->GetVertexBuffer();
+	BatchElement.IndexBuffer = StaticMesh->GetIndexBuffer();
+	BatchElement.VertexStride = StaticMesh->GetVertexStride();
+	BatchElement.IndexCount = StaticMesh->GetIndexCount();
+	BatchElement.WorldMatrix = GetWorldMatrix();
+	BatchElement.PrimitiveTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+
+	OutMeshBatchElements.Add(BatchElement);
+}
+
 void UStaticMeshComponent::SetStaticMesh(const FString& PathFileName)
 {
 	// 1. 새 메시를 설정하기 전에, 기존에 생성된 모든 MID와 슬롯 정보를 정리합니다.

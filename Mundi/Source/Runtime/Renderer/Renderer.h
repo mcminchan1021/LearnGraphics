@@ -10,6 +10,7 @@ class UShader;
 class UStaticMesh;
 class UBillboardComponent;
 class UPrimitiveComponent;
+class FShadowRenderer;
 struct FMaterialSlot;
 
 class URenderer
@@ -30,6 +31,7 @@ public:
 	uint32 GetCurrentViewportWidth() const { return CurrentViewportWidth; }
 	uint32 GetCurrentViewportHeight() const { return CurrentViewportHeight; }
 	UPrimitiveComponent* GetPrimitiveCollided(int MouseX, int MouseY) const;
+	FShadowRenderer& GetShadowRenderer();
 
 	// Batch Line Rendering System
 	void BeginLineBatch();
@@ -68,5 +70,7 @@ private:
 	ID3D11ShaderResourceView* PreSRV = nullptr;*/
 
 	ACameraActor* CurrentCamera = nullptr;
+
+	std::unique_ptr<FShadowRenderer> ShadowRenderer;
 };
 
