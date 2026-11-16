@@ -202,7 +202,8 @@ PS_OUTPUT mainPS(PS_INPUT Input)
 
     for (int j = 0; j < SpotLightCount; j++)
     {
-        litColor += CalculateSpotLight(g_SpotLightList[j], Input.WorldPos, normal, viewDir, baseColor, true, specPower);
+        
+        litColor += CalculateShadowFactor(Input.WorldPos) * CalculateSpotLight(g_SpotLightList[j], Input.WorldPos, normal, viewDir, baseColor, true, specPower);
     }
 
     // 조명 계산 후 자체발광 추가

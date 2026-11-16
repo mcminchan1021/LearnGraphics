@@ -47,12 +47,14 @@
     <FxCompile Include="Shaders\Common\LightStructures.hlsl">
       <Filter>Shaders\Common</Filter>
     </FxCompile>
-    <FxCompile Include="ShadowDepth_VS.hlsl" />
     <FxCompile Include="Shaders\Common\MVPConstantBuffer.hlsl">
       <Filter>Shaders\Common</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Pass\ShadowDepth_VS.hlsl">
       <Filter>Shaders\Pass</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Common\ShadowCal.hlsl">
+      <Filter>Shaders\Common</Filter>
     </FxCompile>
   </ItemGroup>
   <!-- Root Files -->

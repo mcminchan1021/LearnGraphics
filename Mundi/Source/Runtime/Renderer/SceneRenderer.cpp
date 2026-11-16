@@ -727,6 +727,11 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 	FPixelConstBufferType DefaultPixelConst{};
 	RHIDevice->SetAndUpdateConstantBuffer(DefaultPixelConst);
 
+	ID3D11ShaderResourceView* ShadowSRV{ OwnerRenderer->GetShadowRenderer().GetShadowSRV() };
+	ID3D11SamplerState* ShadowSampler{ OwnerRenderer->GetShadowRenderer().GetShadowSampler() };
+	RHIDevice->GetDeviceContext()->PSSetShaderResources(5, 1, &ShadowSRV);
+	RHIDevice->GetDeviceContext()->PSSetSamplers(5, 1, &ShadowSampler);
+
 	// 현재 GPU 상태 캐싱용 변수 (UStaticMesh* 대신 실제 GPU 리소스로 변경)
 	ID3D11VertexShader* CurrentVertexShader = nullptr;
 	ID3D11PixelShader* CurrentPixelShader = nullptr;

@@ -1147,15 +1147,15 @@ inline FMatrix FQuat::ToMatrix() const
 // Row-major + 행벡터(p' = p * M), Left-Handed: forward = +Z
 inline FMatrix FMatrix::LookAtLH(const FVector& Eye, const FVector& At, const FVector& Up)
 {
-	FVector ZAxis = (At - Eye).GetNormalized();
-	FVector XAxis = FVector::Cross(Up, ZAxis).GetNormalized();
-	FVector YAxis = FVector::Cross(ZAxis, XAxis);
+	FVector F = (At - Eye).GetNormalized();
+	FVector R = FVector::Cross(Up, F).GetNormalized();
+	FVector U = FVector::Cross(F, R);
 
 	FMatrix View;
-	View.Rows[0] = _mm_set_ps(0.0f, ZAxis.X, YAxis.X, XAxis.X);
-	View.Rows[1] = _mm_set_ps(0.0f, ZAxis.Y, YAxis.Y, XAxis.Y);
-	View.Rows[2] = _mm_set_ps(0.0f, ZAxis.Z, YAxis.Z, XAxis.Z);
-	View.Rows[3] = _mm_set_ps(1.0f, -FVector::Dot(Eye, ZAxis), -FVector::Dot(Eye, YAxis), -FVector::Dot(Eye, XAxis));
+	View.Rows[0] = _mm_set_ps(0.0f, F.X, U.X, R.X);
+	View.Rows[1] = _mm_set_ps(0.0f, F.Y, U.Y, R.Y);
+	View.Rows[2] = _mm_set_ps(0.0f, F.Z, U.Z, R.Z);
+	View.Rows[3] = _mm_set_ps(1.0f, -FVector::Dot(Eye, F), -FVector::Dot(Eye, U), -FVector::Dot(Eye, R));
 
 	return View; // Transpose to get the final row-major matrix
 }

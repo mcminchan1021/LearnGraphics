@@ -62,6 +62,7 @@ bool FShadowRenderer::Initialize(D3D11RHI* InDevice)
 	ShadowSamplerDesc.BorderColor[1] = 1.0f;
 	ShadowSamplerDesc.BorderColor[2] = 1.0f;
 	ShadowSamplerDesc.BorderColor[3] = 1.0f;
+	ShadowSamplerDesc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
 	// 내가 지정한 값이랑 텍셀 값이랑 비교해서 작거나 같으면 참 
 	ShadowSamplerDesc.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;
 	// 밉맵 쓰는 경우 카메라 거리에 따라 접근할 수 있는 밉맵 최소, 최대 레벨
@@ -206,10 +207,12 @@ void FShadowRenderer::DrawShadowMap(D3D11RHI* InDevice, TArray<FMeshBatchElement
 		DeviceContext->IASetInputLayout(ShadowInputLayout);
 
 		const FSpotLightInfo& SpotLight = SpotLightInfoList.front();
-		FMatrix V = FMatrix::LookAtLH(SpotLight.Position, SpotLight.Position + SpotLight.Direction, FVector(0, 1, 0));
+		FMatrix V = FMatrix::LookAtLH(SpotLight.Position, SpotLight.Position + SpotLight.Direction, FVector(0, 0, 1));
 
 		FMatrix P = FMatrix::PerspectiveFovLH(DegreesToRadians(SpotLight.OuterConeAngle*2), 1.0f, 1.0f, SpotLight.AttenuationRadius);
 		
+		ID3D11ShaderResourceView* View{ nullptr };
+		DeviceContext->PSSetShaderResources(5, 1, &View);
 		DeviceContext->ClearDepthStencilView(ShadowDSV, D3D11_CLEAR_DEPTH, 1.0f, 0);
 		DeviceContext->OMSetRenderTargets(0, nullptr, ShadowDSV);
 

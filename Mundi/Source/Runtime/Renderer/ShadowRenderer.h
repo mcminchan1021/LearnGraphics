@@ -17,6 +17,9 @@ public:
 
 	void RenderShadowPass(D3D11RHI* InDevice, const FVisibleRenderProxySet* Proxy, TArray<FSpotLightInfo>& SpotLightInfoList);
 	void DrawShadowMap(D3D11RHI* InDevice, TArray<FMeshBatchElement>& Batches, TArray<FSpotLightInfo>& SpotLightInfoList);
+
+	ID3D11SamplerState* GetShadowSampler() { return ShadowSampler; }
+	ID3D11ShaderResourceView* GetShadowSRV() { return ShadowSRV; }
 private:
 	uint32 Width = 1024;
 	uint32 Height = 1024;
