@@ -150,3 +150,15 @@ FAABB FAABB::Union(const FAABB& A, const FAABB& B)
 		std::max(A.Max.Z, B.Max.Z));
 	return out;
 }
+
+FAABB FAABB::Union(const FAABB& B)
+{
+	Min.X = std::min(Min.X, B.Min.X);
+	Min.Y = std::min(Min.Y, B.Min.Y);
+	Min.Z = std::min(Min.Z, B.Min.X);
+	
+	Max.X = std::max(Max.X, B.Max.X);
+	Max.Y = std::max(Max.Y, B.Max.Y);
+	Max.Z = std::max(Max.Z, B.Max.X);
+	return *this;
+}

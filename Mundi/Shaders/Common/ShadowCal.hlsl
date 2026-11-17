@@ -1,7 +1,10 @@
-Texture2D ShadowMap : register(t5);
-SamplerComparisonState ShadowMapSampler : register(s5);
+Texture2D SpotShadowMap : register(t5);
+SamplerComparisonState SpotShadowMapSampler : register(s5);
 
-float CalculateShadowFactor(float3 WorldPos)
+Texture2D DirectionalShadowMap : register(t6);
+SamplerComparisonState DirectionalShadowMapSampler : register(s6);
+
+float CalculateShadowFactor(float3 WorldPos, Texture2D Map, SamplerComparisonState Sampler)
 {
 	float2 UV;
 	float Depth;
@@ -19,5 +22,5 @@ float CalculateShadowFactor(float3 WorldPos)
 	NDCPos.xy = (NDCPos.xy * float2(0.5f, -0.5f)) + 0.5f;
 
 	
-	return ShadowMap.SampleCmpLevelZero(ShadowMapSampler, NDCPos.xy, NDCPos.z);
+	return Map.SampleCmpLevelZero(Sampler, NDCPos.xy, NDCPos.z);
 }

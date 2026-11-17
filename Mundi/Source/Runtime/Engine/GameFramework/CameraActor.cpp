@@ -146,6 +146,11 @@ FMatrix ACameraActor::GetViewProjectionMatrix() const
     return GetViewMatrix() * GetProjectionMatrix();
 }
 
+void ACameraActor::GetViewFrustumPoints(TArray<FVector>& Points) const
+{
+    if(CameraComponent)CameraComponent->GetViewFrustumPoints(Points);
+}
+
 FVector ACameraActor::GetForward() const
 {
     return CameraComponent ? CameraComponent->GetForward() : FVector(1, 0, 0);

@@ -102,6 +102,33 @@ FMatrix UCameraComponent::GetProjectionMatrix(float ViewportAspectRatio, FViewpo
             NearClip, FarClip);*/
     }
 }
+void UCameraComponent::GetViewFrustumPoints(TArray<FVector>& Points) const
+{
+    Points.SetNum(8);
+
+    FVector Forward = GetForward();
+    FVector Right = GetRight();
+    FVector Up = GetUp();
+
+    FVector NearZ = Forward * NearClip;
+    float NearHalfWidth = NearClip * tan(FieldOfView * PI / 360.0f);
+    float NearHalfHeight = NearHalfWidth / AspectRatio;
+    FVector FarZ = Forward * FarClip;
+    float FarHalfWidth = FarClip * tan(FieldOfView * PI / 360.0f);
+    float FarHalfHeight = FarHalfWidth / AspectRatio;
+
+    FVector CameraLocation = GetWorldLocation();
+
+    Points[0] = Forward * NearClip - Right * NearHalfWidth + Up * NearHalfHeight + CameraLocation;
+    Points[1] = Forward * NearClip - Right * NearHalfWidth - Up * NearHalfHeight + CameraLocation;
+    Points[2] = Forward * NearClip + Right * NearHalfWidth + Up * NearHalfHeight + CameraLocation;
+    Points[3] = Forward * NearClip + Right * NearHalfWidth - Up * NearHalfHeight + CameraLocation;
+
+    Points[4] = Forward * FarClip - Right * FarHalfWidth + Up * FarHalfHeight + CameraLocation;
+    Points[5] = Forward * FarClip - Right * FarHalfWidth - Up * FarHalfHeight + CameraLocation;
+    Points[6] = Forward * FarClip + Right * FarHalfWidth + Up * FarHalfHeight + CameraLocation;
+    Points[7] = Forward * FarClip + Right * FarHalfWidth - Up * FarHalfHeight + CameraLocation;
+}
 FVector UCameraComponent::GetForward() const
 {
     return GetWorldTransform().Rotation.RotateVector(FVector(1, 0, 0)).GetNormalized();

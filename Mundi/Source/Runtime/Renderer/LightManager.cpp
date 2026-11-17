@@ -144,6 +144,14 @@ void FLightManager::ClearAllLightList()
 	LightComponentList.clear();
 }
 
+FVector FLightManager::GetDirectionalLightDirection()
+{
+	if (DirectionalLightList.Num() > 0)
+		return DirectionalLightList[0]->GetLightDirection(); 
+	else 
+		return FVector::Zero(); 
+}
+
 void FLightManager::RegisterLight(USpotLightComponent* LightComponent)
 {
 	if (LightComponentList.Contains(LightComponent))

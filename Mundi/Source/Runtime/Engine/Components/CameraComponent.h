@@ -40,6 +40,7 @@ public:
     FMatrix GetProjectionMatrix() const;
     FMatrix GetProjectionMatrix(float ViewportAspectRatio) const;
     FMatrix GetProjectionMatrix(float ViewportAspectRatio, FViewport* Viewport) const;
+    void GetViewFrustumPoints(TArray<FVector>& Points) const;
 
     // Directions in world space
     FVector GetForward() const;

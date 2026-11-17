@@ -829,6 +829,7 @@ struct alignas(16) FMatrix
 	static FMatrix LookAtLH(const FVector& Eye, const FVector& At, const FVector& Up);
 	static FMatrix PerspectiveFovLH(float FovY, float Aspect, float Zn, float Zf);
 	static FMatrix OrthoLH(float Width, float Height, float Zn, float Zf);
+	static FMatrix OrthoLHOffCenter(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
 	static FMatrix OrthoLH_XForward(float Width, float Height, float Xn, float Xf);
 
 	// Perspective Projection 역행렬 계산 (Left-Handed)
@@ -1185,6 +1186,22 @@ inline FMatrix FMatrix::OrthoLH(float Width, float Height, float Zn, float Zf)
 	m.Rows[2] = _mm_set_ps(0.0f, 1.0f / DZ, 0.0f, 0.0f);
 	m.Rows[3] = _mm_set_ps(1.0f, -Zn / DZ, 0.0f, 0.0f);
 	return m;
+}
+
+inline FMatrix FMatrix::OrthoLHOffCenter(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+	const float DenomX = 1.0f / (MaxX - MinX);
+	const float DenomY = 1.0f / (MaxY - MinY);
+	const float DenomZ = 1.0f / (MaxZ - MinZ);
+
+	FMatrix P = FMatrix::Identity();
+
+	P.Rows[0] = _mm_set_ps(0.0f, 0.0f, 0.0f, 2 * DenomX);
+	P.Rows[1] = _mm_set_ps(0.0f, 0.0f, 2*DenomY, 0.0f);
+	P.Rows[2] = _mm_set_ps(0.0f, DenomZ, 0.0f, 0.0f);
+	P.Rows[3] = _mm_set_ps(1.0f, -MinZ * DenomZ, -(MinY + MaxY) * DenomY, -(MinX + MaxX) * DenomX);
+
+	return P;
 }
 
 inline FMatrix FMatrix::OrthoLH_XForward(float Width, float Height, float Xn, float Xf)

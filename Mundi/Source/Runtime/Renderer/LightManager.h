@@ -68,6 +68,7 @@ public:
 
     TArray<FPointLightInfo>& GetPointLightInfoList() { return PointLightInfoList; }
     TArray<FSpotLightInfo>& GetSpotLightInfoList() { return SpotLightInfoList; }
+    FVector GetDirectionalLightDirection();
 
     void RegisterLight(USpotLightComponent* LightComponent);
     void RegisterLight(UPointLightComponent* LightComponent);

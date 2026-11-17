@@ -192,7 +192,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     litColor += CalculateAmbientLight(AmbientLight, Ka);
 
     // Directional light (diffuse + specular)
-    litColor += CalculateDirectionalLight(DirectionalLight, normal, viewDir, baseColor, true, specPower);
+    litColor += CalculateShadowFactor(Input.WorldPos, DirectionalShadowMap, DirectionalShadowMapSampler) * CalculateDirectionalLight(DirectionalLight, normal, viewDir, baseColor, true, specPower);
 
 
     for (int i = 0; i < PointLightCount; i++)
@@ -202,8 +202,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
 
     for (int j = 0; j < SpotLightCount; j++)
     {
-        
-        litColor += CalculateShadowFactor(Input.WorldPos) * CalculateSpotLight(g_SpotLightList[j], Input.WorldPos, normal, viewDir, baseColor, true, specPower);
+        litColor += CalculateShadowFactor(Input.WorldPos, SpotShadowMap, SpotShadowMapSampler) * CalculateSpotLight(g_SpotLightList[j], Input.WorldPos, normal, viewDir, baseColor, true, specPower);
     }
 
     // 조명 계산 후 자체발광 추가
