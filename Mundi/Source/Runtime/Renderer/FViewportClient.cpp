@@ -75,7 +75,7 @@ void FViewportClient::SetupCameraMode()
 		Camera->SetActorLocation(PerspectiveCameraPosition);
 		Camera->SetRotationFromEulerAngles(PerspectiveCameraRotation);
 		Camera->GetCameraComponent()->SetFOV(PerspectiveCameraFov);
-		Camera->GetCameraComponent()->SetClipPlanes(0.1f, 1000.0f);
+		Camera->GetCameraComponent()->SetClipPlanes(0.1f, 50.0f);
 		break;
 	case EViewportType::Orthographic_Top:
 

@@ -100,19 +100,26 @@ void FShadowRenderer::DrawDirectionalShadowMap(D3D11RHI* InDevice, TArray<FMeshB
 		TArray<FVector> ViewFrustumPoints;
 
 		GWorld->GetCameraActor()->GetViewFrustumPoints(ViewFrustumPoints);
-
-		FAABB ViewFrustumAABB(FVector(D3D11_FLOAT32_MAX, D3D11_FLOAT32_MAX, D3D11_FLOAT32_MAX), 
-			-FVector(D3D11_FLOAT32_MAX, D3D11_FLOAT32_MAX, D3D11_FLOAT32_MAX));
-		for (int Index = 0; Index < 8; Index++)
+		
+		FVector SphereCenter = (ViewFrustumPoints[0] + ViewFrustumPoints[1] + ViewFrustumPoints[2] + ViewFrustumPoints[3] + ViewFrustumPoints[4]
+			+ ViewFrustumPoints[5] + ViewFrustumPoints[6] + ViewFrustumPoints[7]) / 8.0f;
+		float Radius = (SphereCenter - ViewFrustumPoints[0]).Size();
+		for (int Index = 1; Index < 8; Index++)
 		{
-			ViewFrustumPoints[Index] = ViewFrustumPoints[Index] * V;
-			FAABB AABB(ViewFrustumPoints[Index], ViewFrustumPoints[Index]);
-			ViewFrustumAABB.Union(AABB);
+			Radius = std::max(Radius, (SphereCenter - ViewFrustumPoints[Index]).Size());
 		}
 
-		FMatrix P = FMatrix::OrthoLHOffCenter(ViewFrustumAABB.Min.X, ViewFrustumAABB.Max.X,
-			ViewFrustumAABB.Min.Y, ViewFrustumAABB.Max.Y,
-			ViewFrustumAABB.Min.Z, ViewFrustumAABB.Max.Z);
+		SphereCenter = SphereCenter * V;
+
+		float TexelSizeInWorldX = (Radius * 2) / DirectionalShadowWidth;
+		float TexelSizeInWorldY = (Radius * 2) / DirectionalShadowHeight;
+
+		SphereCenter.X = std::floor(SphereCenter.X / TexelSizeInWorldX) * TexelSizeInWorldX;
+		SphereCenter.Y = std::floor(SphereCenter.Y / TexelSizeInWorldY) * TexelSizeInWorldY;
+
+		FMatrix P = FMatrix::OrthoLHOffCenter(SphereCenter.X - Radius, SphereCenter.X + Radius,
+			SphereCenter.Y - Radius, SphereCenter.Y + Radius,
+			SphereCenter.Z - Radius, SphereCenter.Z + Radius);
 
 		D3D11_VIEWPORT Viewport{};
 
