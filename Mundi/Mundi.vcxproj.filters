@@ -427,6 +427,9 @@
     <ClCompile Include="Source\Runtime\Renderer\ShadowRenderer.cpp">
       <Filter>Source\Runtime\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Runtime\Core\Math\Atlas.cpp">
+      <Filter>Source\Runtime\Core\Math</Filter>
+    </ClCompile>
   </ItemGroup>
   <!-- ThirdParty/ImGui Files -->
   <!-- Source Files -->
@@ -882,6 +885,12 @@
     </ClInclude>
     <ClInclude Include="Source\Runtime\Renderer\ShadowRenderer.h">
       <Filter>Source\Runtime\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\Core\Math\Atlas.h">
+      <Filter>Source\Runtime\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\Core\Math\Geometry.h">
+      <Filter>Source\Runtime\Core\Math</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

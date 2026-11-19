@@ -119,15 +119,15 @@ void UCameraComponent::GetViewFrustumPoints(TArray<FVector>& Points) const
 
     FVector CameraLocation = GetWorldLocation();
 
-    Points[0] = Forward * NearClip - Right * NearHalfWidth + Up * NearHalfHeight + CameraLocation;
-    Points[1] = Forward * NearClip - Right * NearHalfWidth - Up * NearHalfHeight + CameraLocation;
-    Points[2] = Forward * NearClip + Right * NearHalfWidth + Up * NearHalfHeight + CameraLocation;
-    Points[3] = Forward * NearClip + Right * NearHalfWidth - Up * NearHalfHeight + CameraLocation;
+    Points[0] = Forward * NearClip - Right * NearHalfWidth + Up * NearHalfHeight ;
+    Points[1] = Forward * NearClip - Right * NearHalfWidth - Up * NearHalfHeight ;
+    Points[2] = Forward * NearClip + Right * NearHalfWidth + Up * NearHalfHeight ;
+    Points[3] = Forward * NearClip + Right * NearHalfWidth - Up * NearHalfHeight ;
 
-    Points[4] = Forward * FarClip - Right * FarHalfWidth + Up * FarHalfHeight + CameraLocation;
-    Points[5] = Forward * FarClip - Right * FarHalfWidth - Up * FarHalfHeight + CameraLocation;
-    Points[6] = Forward * FarClip + Right * FarHalfWidth + Up * FarHalfHeight + CameraLocation;
-    Points[7] = Forward * FarClip + Right * FarHalfWidth - Up * FarHalfHeight + CameraLocation;
+    Points[4] = Forward * FarClip - Right * FarHalfWidth + Up * FarHalfHeight ;
+    Points[5] = Forward * FarClip - Right * FarHalfWidth - Up * FarHalfHeight ;
+    Points[6] = Forward * FarClip + Right * FarHalfWidth + Up * FarHalfHeight ;
+    Points[7] = Forward * FarClip + Right * FarHalfWidth - Up * FarHalfHeight ;
 }
 FVector UCameraComponent::GetForward() const
 {

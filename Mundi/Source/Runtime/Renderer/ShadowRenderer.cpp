@@ -5,6 +5,8 @@
 #include "MeshComponent.h"
 #include "MeshBatchElement.h"
 #include "CameraActor.h"
+#include "CameraComponent.h"
+#include "Geometry.h"
 
 bool FShadowRenderer::Initialize(D3D11RHI* InDevice)
 {
@@ -94,62 +96,92 @@ void FShadowRenderer::DrawDirectionalShadowMap(D3D11RHI* InDevice, TArray<FMeshB
 
 	if (!DirectionalLightDirection.IsZero())
 	{
-
 		FMatrix V = FMatrix::LookAtLH(FVector::Zero(), DirectionalLightDirection, FVector(0, 0, 1));
 		
 		TArray<FVector> ViewFrustumPoints;
 
-		GWorld->GetCameraActor()->GetViewFrustumPoints(ViewFrustumPoints);
-		
-		FVector SphereCenter = (ViewFrustumPoints[0] + ViewFrustumPoints[1] + ViewFrustumPoints[2] + ViewFrustumPoints[3] + ViewFrustumPoints[4]
-			+ ViewFrustumPoints[5] + ViewFrustumPoints[6] + ViewFrustumPoints[7]) / 8.0f;
-		float Radius = (SphereCenter - ViewFrustumPoints[0]).Size();
-		for (int Index = 1; Index < 8; Index++)
-		{
-			Radius = std::max(Radius, (SphereCenter - ViewFrustumPoints[Index]).Size());
-		}
+		// Not Include CameraPosition
+		UCameraComponent* Cam = GWorld->GetCameraActor()->GetCameraComponent();
+		Cam-> GetViewFrustumPoints(ViewFrustumPoints);
 
-		SphereCenter = SphereCenter * V;
+		CalculateCSMDepth();
 
-		float TexelSizeInWorldX = (Radius * 2) / DirectionalShadowWidth;
-		float TexelSizeInWorldY = (Radius * 2) / DirectionalShadowHeight;
-
-		SphereCenter.X = std::floor(SphereCenter.X / TexelSizeInWorldX) * TexelSizeInWorldX;
-		SphereCenter.Y = std::floor(SphereCenter.Y / TexelSizeInWorldY) * TexelSizeInWorldY;
-
-		FMatrix P = FMatrix::OrthoLHOffCenter(SphereCenter.X - Radius, SphereCenter.X + Radius,
-			SphereCenter.Y - Radius, SphereCenter.Y + Radius,
-			SphereCenter.Z - Radius, SphereCenter.Z + Radius);
-
-		D3D11_VIEWPORT Viewport{};
-
-		Viewport.TopLeftY = 0.0f;
-		Viewport.TopLeftX = 0.0f;
-		Viewport.Width = DirectionalShadowWidth;
-		Viewport.Height = DirectionalShadowHeight;
-		Viewport.MaxDepth = 1.0f;
-		Viewport.MinDepth = 0.0f;
-
-		DeviceContext->RSSetViewports(1, &Viewport);
+		float Far = Cam->GetFarClip();
+		float Near = Cam->GetNearClip();
 
 		DeviceContext->RSSetState(DirectionalShadowRasterizerState);
-
 		DeviceContext->ClearDepthStencilView(DirectionalShadowDSV, D3D11_CLEAR_DEPTH, 1.0f, 0);
 		DeviceContext->OMSetRenderTargets(0, nullptr, DirectionalShadowDSV);
 
+		CSMType CSMConstantType;
+		CSMConstantType.CSMNum = CSMNum;
+		CSMConstantType.CSMDepthList[0] = FVector4(CSMDepth[1], CSMDepth[2], CSMDepth[3], CSMDepth[4]);
 
-		for (const FMeshBatchElement& Batch : Batches)
+		for (int Index = 0; Index < CSMNum; Index++)
 		{
-			UINT Offset = 0;
-			DeviceContext->IASetPrimitiveTopology(Batch.PrimitiveTopology);
-			DeviceContext->IASetVertexBuffers(0, 1, &Batch.VertexBuffer, &Batch.VertexStride, &Offset);
-			DeviceContext->IASetIndexBuffer(Batch.IndexBuffer, DXGI_FORMAT_R32_UINT, 0);
+			TArray<FVector> NearPoints;
+			TArray<FVector> FarPoints;
 
-			InDevice->SetAndUpdateConstantBuffer(ModelBufferType(Batch.WorldMatrix));
-			InDevice->SetAndUpdateConstantBuffer(ShadowLightVPType(V * P));
+			NearPoints.SetNum(4);
+			FarPoints.SetNum(4);
 
-			DeviceContext->DrawIndexed(Batch.IndexCount, Batch.StartIndex, Batch.BaseVertexIndex);
+			NearPoints[0] = ViewFrustumPoints[0] * CSMDepth[Index] / Near;
+			NearPoints[1] = ViewFrustumPoints[1] * CSMDepth[Index] / Near;
+			NearPoints[2] = ViewFrustumPoints[2] * CSMDepth[Index] / Near;
+			NearPoints[3] = ViewFrustumPoints[3] * CSMDepth[Index] / Near;
+			
+			FarPoints[0] = ViewFrustumPoints[4] * CSMDepth[Index+1] / Far;
+			FarPoints[1] = ViewFrustumPoints[5] * CSMDepth[Index+1] / Far;
+			FarPoints[2] = ViewFrustumPoints[6] * CSMDepth[Index+1] / Far;
+			FarPoints[3] = ViewFrustumPoints[7] * CSMDepth[Index+1] / Far;
+
+			FSphere Sphere = FGeometry::CalculateSphereCenterRadius(NearPoints, FarPoints);
+
+			Sphere.Center = (Sphere.Center + Cam->GetWorldLocation()) * V;
+
+			float TexelSizeInWorld = (Sphere.Radius * 2) / DirectionalShadowMapSize;
+
+			Sphere.Center.X = std::floor(Sphere.Center.X / TexelSizeInWorld) * TexelSizeInWorld;
+			Sphere.Center.Y = std::floor(Sphere.Center.Y / TexelSizeInWorld) * TexelSizeInWorld;
+
+			FMatrix P = FMatrix::OrthoLHOffCenter(Sphere.Center.X - Sphere.Radius, Sphere.Center.X + Sphere.Radius,
+				Sphere.Center.Y - Sphere.Radius, Sphere.Center.Y + Sphere.Radius,
+				Sphere.Center.Z - Sphere.Radius, Sphere.Center.Z + Sphere.Radius);
+
+			FMatrix VPMatrix = V * P;
+			CSMConstantType.VPMatrix[Index] = VPMatrix;
+
+			D3D11_VIEWPORT Viewport{};
+
+			FViewportInfo CSMViewport = CSMAtlas.GetCSMAtlasViewportInfo(Index);
+			Viewport.TopLeftY = CSMViewport.OffsetY;
+			Viewport.TopLeftX = CSMViewport.OffsetX;
+			Viewport.Width = CSMViewport.SizeX;
+			Viewport.Height = CSMViewport.SizeY;
+			Viewport.MaxDepth = 1.0f;
+			Viewport.MinDepth = 0.0f;
+			CSMConstantType.AtlasInfos[Index].OffsetX = (float)CSMViewport.OffsetX / (DirectionalShadowMapSize*2);
+			CSMConstantType.AtlasInfos[Index].OffsetY = (float)CSMViewport.OffsetY / (DirectionalShadowMapSize * 2);
+			CSMConstantType.AtlasInfos[Index].SizeX = (float)CSMViewport.SizeX / (DirectionalShadowMapSize * 2);
+			CSMConstantType.AtlasInfos[Index].SizeY = (float)CSMViewport.SizeY / (DirectionalShadowMapSize * 2);
+
+			DeviceContext->RSSetViewports(1, &Viewport);
+
+
+			for (const FMeshBatchElement& Batch : Batches)
+			{
+				UINT Offset = 0;
+				DeviceContext->IASetPrimitiveTopology(Batch.PrimitiveTopology);
+				DeviceContext->IASetVertexBuffers(0, 1, &Batch.VertexBuffer, &Batch.VertexStride, &Offset);
+				DeviceContext->IASetIndexBuffer(Batch.IndexBuffer, DXGI_FORMAT_R32_UINT, 0);
+
+				InDevice->SetAndUpdateConstantBuffer(ModelBufferType(Batch.WorldMatrix));
+				InDevice->SetAndUpdateConstantBuffer(ShadowLightVPType(VPMatrix));
+
+				DeviceContext->DrawIndexed(Batch.IndexCount, Batch.StartIndex, Batch.BaseVertexIndex);
+			}
 		}
+		InDevice->SetAndUpdateConstantBuffer(CSMConstantType);
 	}
 }
 
@@ -197,7 +229,26 @@ void FShadowRenderer::DrawSpotShadowMap(D3D11RHI* InDevice, TArray<FMeshBatchEle
 	}
 }
 
+void FShadowRenderer::CalculateCSMDepth()
+{
 
+	// sum(a, ar, .... ar^{N-1}) -> a(r^N - 1) / (r - 1) = f-n -> a = (f-n)(r-1)/(r^N-1)
+	// n + a(r^i - 1) / (r - 1) = zi -> zi = n + (f-n)(r^i-1)/(r^N-1)
+
+	UCameraComponent* Cam = GWorld->GetCameraActor()->GetCameraComponent();
+	if (Cam)
+	{
+		float Near = Cam->GetNearClip();
+		float Far = Cam->GetFarClip();
+
+		CSMDepth.SetNum(CSMNum+1);
+
+		for (int Index = 0; Index <= CSMNum; Index++)
+		{
+			CSMDepth[Index] = Near + (Far - Near) * (std::pow(CSMRatio, Index) - 1) / (std::pow(CSMRatio, CSMNum) - 1);
+		}
+	}
+}
 
 ///////////////////////////////////////////보일러플레이트//////////////////////////////////////////
 
@@ -300,8 +351,8 @@ bool FShadowRenderer::CreateSpotShadowRasterizer(ID3D11Device* Device)
 bool FShadowRenderer::CreateDirectionalShadowMap(ID3D11Device* Device)
 {
 	D3D11_TEXTURE2D_DESC ShadowMapDesc{};
-	ShadowMapDesc.Width = DirectionalShadowWidth;
-	ShadowMapDesc.Height = DirectionalShadowHeight;
+	ShadowMapDesc.Width = DirectionalShadowMapSize * 2;
+	ShadowMapDesc.Height = DirectionalShadowMapSize * 2;
 	// SRV, DSV 둘다 사용해야하므로 TYPELESS
 	ShadowMapDesc.Format = DXGI_FORMAT_R32_TYPELESS;
 	ShadowMapDesc.ArraySize = 1;
@@ -317,6 +368,7 @@ bool FShadowRenderer::CreateDirectionalShadowMap(ID3D11Device* Device)
 		return false;
 	}
 
+	CSMAtlas.CreateCSMAtlas(DirectionalShadowMapSize * 2, CSMNum);
 	return true;
 }
 
@@ -457,3 +509,5 @@ bool FShadowRenderer::CreateShadowVS(ID3D11Device* Device)
 
 	return true;
 }
+
+

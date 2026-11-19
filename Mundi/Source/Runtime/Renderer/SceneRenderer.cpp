@@ -128,7 +128,7 @@ void FSceneRenderer::RenderLitPath()
 		GWorld->GetLightManager()->GetDirectionalLightDirection());
 	// Base Pass
 	RenderOpaquePass(View->ViewMode);
-	RenderDecalPass();
+	//RenderDecalPass();
 }
 
 void FSceneRenderer::RenderWireframePath()

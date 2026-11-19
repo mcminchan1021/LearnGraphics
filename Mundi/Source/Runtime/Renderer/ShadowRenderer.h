@@ -1,5 +1,7 @@
 ﻿#pragma once
+#include "Atlas.h"
 #include <d3d11.h>
+
 
 class D3D11RHI;
 struct FVisibleRenderProxySet;
@@ -38,6 +40,9 @@ private:
 	
 	bool CreateShadowVS(ID3D11Device* Device);
 
+	void CalculateCSMDepth();
+
+	FAtlas CSMAtlas;
 
 	uint32 SpotShadowWidth = 1024;
 	uint32 SpotShadowHeight = 1024;
@@ -57,8 +62,11 @@ private:
 	ID3D11RasterizerState* SpotShadowRasterizerState = nullptr;
 
 
-	uint32 DirectionalShadowWidth = 1024;
-	uint32 DirectionalShadowHeight = 1024;
+	uint32 DirectionalShadowMapSize = 4096;
+	uint32 CSMNum = 4;
+	float CSMRatio = 3.0f;
+	TArray<float> CSMDepth;
+	
 	ID3D11Texture2D* DirectionalShadowMap = nullptr;
 	ID3D11DepthStencilView* DirectionalShadowDSV = nullptr;
 	ID3D11ShaderResourceView* DirectionalShadowSRV = nullptr;

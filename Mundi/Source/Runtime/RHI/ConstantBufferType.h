@@ -3,6 +3,7 @@
 #include "Color.h"
 #include "LightManager.h"
 
+#define MAX_CSM_NUM 8
 struct ModelBufferType // b0
 {
     FMatrix Model;
@@ -34,6 +35,23 @@ struct PostProcessBufferType // b0
 struct ShadowLightVPType
 {
     FMatrix VPMatrix;
+};
+
+struct FViewportInfoRatio
+{
+    float OffsetX;
+    float OffsetY;
+
+    float SizeX;
+    float SizeY;
+};
+struct CSMType
+{
+    FMatrix VPMatrix[MAX_CSM_NUM];
+    FViewportInfoRatio AtlasInfos[MAX_CSM_NUM];
+    FVector4 CSMDepthList[2];
+    uint32 CSMNum;
+    FVector Pad;
 };
 
 struct FogBufferType // b2
@@ -167,12 +185,14 @@ MACRO(ShadowLightVPType)            \
 MACRO(FogBufferType)                \
 MACRO(FXAABufferType)               \
 MACRO(FPixelConstBufferType)        \
+MACRO(CSMType)                      \
 MACRO(ViewProjBufferType)           \
 MACRO(ColorBufferType)              \
 MACRO(CameraBufferType)             \
 MACRO(FLightBufferType)             \
 MACRO(FViewportConstants)           \
-MACRO(FTileCullingBufferType)
+MACRO(FTileCullingBufferType)       \
+
 
 // 16 바이트 패딩 어썰트
 #define STATIC_ASSERT_CBUFFER_ALIGNMENT(Type) \
@@ -189,6 +209,7 @@ CONSTANT_BUFFER_INFO(FogBufferType, 2, false, true)
 CONSTANT_BUFFER_INFO(FXAABufferType, 2, false, true)
 CONSTANT_BUFFER_INFO(ColorBufferType, 3, true, true)   // b3 color
 CONSTANT_BUFFER_INFO(FPixelConstBufferType, 4, true, true) // GOURAUD에도 사용되므로 VS도 true
+CONSTANT_BUFFER_INFO(CSMType, 5, true, true)
 
 CONSTANT_BUFFER_INFO(DecalBufferType, 6, true, true)
 CONSTANT_BUFFER_INFO(CameraBufferType, 7, true, true)  // b7, VS+PS (UberLit.hlsl과 일치)

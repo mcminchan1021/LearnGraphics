@@ -78,6 +78,7 @@ struct PS_INPUT
 {
     float4 Position : SV_POSITION;
     float3 WorldPos : POSITION;     // World position for per-pixel lighting
+    float3 ViewPos : VIEWPOSITION;
     float3 Normal : NORMAL0;
     row_major float3x3 TBN : TBN;
     float4 Color : COLOR;
@@ -104,6 +105,7 @@ PS_INPUT mainVS(VS_INPUT Input)
     // 뷰 공간으로 변환
     float4 viewPos = mul(worldPos, ViewMatrix);
 
+    Out.ViewPos = viewPos;
     // 최종적으로 클립 공간으로 변환
     Out.Position = mul(viewPos, ProjectionMatrix);
 
@@ -192,7 +194,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     litColor += CalculateAmbientLight(AmbientLight, Ka);
 
     // Directional light (diffuse + specular)
-    litColor += CalculateShadowFactor(Input.WorldPos, DirectionalShadowMap, DirectionalShadowMapSampler) * CalculateDirectionalLight(DirectionalLight, normal, viewDir, baseColor, true, specPower);
+    litColor += CalculateCSMShadowFactor(Input.ViewPos, Input.WorldPos) * CalculateDirectionalLight(DirectionalLight, normal, viewDir, baseColor, true, specPower);
 
 
     for (int i = 0; i < PointLightCount; i++)
