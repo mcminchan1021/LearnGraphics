@@ -292,11 +292,6 @@ TArray<FString> UResourceManager::GetAllFilePaths()
 	TArray<FString> Paths;
 	uint8 TypeIndex = static_cast<uint8>(GetResourceType<T>());
 
-	//if constexpr (std::is_same_v<T, UStaticMesh> || std::is_same_v < T, UTexture))
-	//{
-	//	
-	//}
-
 	if (TypeIndex >= AssetPathOnDisk.size())
 		return Paths;
 
@@ -308,22 +303,4 @@ TArray<FString> UResourceManager::GetAllFilePaths()
 		}
 	}
 	return Paths;
-
-	//if (TypeIndex >= Resources.size())
-	//{
-	//	return Paths;
-	//}
-
-	//for (auto& Pair : Resources[TypeIndex])
-	//{
-	//	if (Pair.second)
-	//	{
-	//		const FString& Path = Pair.second->GetFilePath();
-	//		if (!Path.empty())
-	//		{
-	//			Paths.push_back(Path);
-	//		}
-	//	}
-	//}
-	//return Paths;
 }

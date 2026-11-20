@@ -22,8 +22,10 @@ public:
 	void DrawDirectionalShadowMap(D3D11RHI* InDevice, TArray<FMeshBatchElement>& Batches, const FVector& DirectionalLightDirection);
 
 
-	ID3D11SamplerState* GetShadowSampler() { return DirectionalShadowSampler; }
-	ID3D11ShaderResourceView* GetShadowSRV() { return DirectionalShadowSRV; }
+	ID3D11SamplerState* GetCSMSampler() { return DirectionalShadowSampler; }
+	ID3D11ShaderResourceView* GetCSMSRV() { return DirectionalShadowSRV; }
+	ID3D11SamplerState* GetSpotShadowSampler() { return SpotShadowSampler; }
+	ID3D11ShaderResourceView* GetSpotShadowSRV() { return SpotShadowSRV; }
 private:
 
 	bool CreateSpotShadowMap(ID3D11Device* Device);
