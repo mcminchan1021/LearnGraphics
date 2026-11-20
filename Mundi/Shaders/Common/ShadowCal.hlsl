@@ -16,11 +16,11 @@ cbuffer CSMInfo : register(b5)
 	uint CSMNum;
 }
 
-Texture2D SpotShadowMap : register(t5);
-SamplerComparisonState SpotShadowMapSampler : register(s5);
+Texture2D DirectionalShadowMap : register(t5);
+SamplerComparisonState DirectionalShadowMapSampler : register(s5);
 
-Texture2D DirectionalShadowMap : register(t6);
-SamplerComparisonState DirectionalShadowMapSampler : register(s6);
+Texture2D SpotShadowMap : register(t6);
+SamplerComparisonState SpotShadowMapSampler : register(s6);
 
 
 float CalculateCSMShadowFactor(float3 ViewPos, float3 WorldPos)

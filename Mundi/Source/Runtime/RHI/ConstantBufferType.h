@@ -208,7 +208,7 @@ CONSTANT_BUFFER_INFO(ShadowLightVPType, 2, true, true)
 CONSTANT_BUFFER_INFO(FogBufferType, 2, false, true)
 CONSTANT_BUFFER_INFO(FXAABufferType, 2, false, true)
 CONSTANT_BUFFER_INFO(ColorBufferType, 3, true, true)   // b3 color
-CONSTANT_BUFFER_INFO(FPixelConstBufferType, 4, true, true) // GOURAUD에도 사용되므로 VS도 true
+CONSTANT_BUFFER_INFO(FPixelConstBufferType, 4, false, true) 
 CONSTANT_BUFFER_INFO(CSMType, 5, true, true)
 
 CONSTANT_BUFFER_INFO(DecalBufferType, 6, true, true)
