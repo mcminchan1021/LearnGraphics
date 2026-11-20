@@ -430,6 +430,9 @@
     <ClCompile Include="Source\Runtime\Core\Math\Atlas.cpp">
       <Filter>Source\Runtime\Core\Math</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Runtime\AssetManagement\FbxLoader.cpp">
+      <Filter>Source\Runtime\AssetManagement</Filter>
+    </ClCompile>
   </ItemGroup>
   <!-- ThirdParty/ImGui Files -->
   <!-- Source Files -->
@@ -891,6 +894,9 @@
     </ClInclude>
     <ClInclude Include="Source\Runtime\Core\Math\Geometry.h">
       <Filter>Source\Runtime\Core\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\AssetManagement\FbxLoader.h">
+      <Filter>Source\Runtime\AssetManagement</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

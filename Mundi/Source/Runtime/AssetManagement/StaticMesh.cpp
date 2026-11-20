@@ -81,6 +81,10 @@ void UStaticMesh::SetVertexType(EVertexLayoutType InVertexType)
 
 bool UStaticMesh::EraseUsingComponets(UStaticMeshComponent* InStaticMeshComponent)
 {
+    if (UsingComponents.Num() == 0)
+    {
+        return false;
+    }
     auto it = std::find(UsingComponents.begin(), UsingComponents.end(), InStaticMeshComponent);
     if (it != UsingComponents.end())
     {

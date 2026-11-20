@@ -43,6 +43,9 @@ public:
 	T* Load(const FString& InFilePath, Args&&... InArgs);
 
 	template<typename T>
+	void RegisterAssetPathOnDisk(const FString& InFilePath);
+
+	template<typename T>
 	bool Add(const FString& InFilePath, UObject* InObject);
 
 	template<typename T>
@@ -80,12 +83,11 @@ public:
 	void CreateBillboardMesh();
 	void CreateTextBillboardMesh();
 	void CreateTextBillboardTexture();
+	void RegisterDiskAssetPath();
 
 	// --- 캐시 관리 ---
 	FMeshBVH* GetMeshBVH(const FString& ObjPath);
 	FMeshBVH* GetOrBuildMeshBVH(const FString& ObjPath, const struct FStaticMesh* StaticMeshAsset);
-	void SetStaticMeshs();
-	const TArray<UStaticMesh*>& GetStaticMeshs() { return StaticMeshs; }
 
 	// --- Deprecated (향후 제거될 함수들) ---
 	TArray<UStaticMesh*> GetAllStaticMeshes() { return GetAll<UStaticMesh>(); }
@@ -105,11 +107,10 @@ protected:
 
 	//Resource Type의 개수만큼 Array 생성 및 저장
 	TArray<TMap<FString, UResourceBase*>> Resources;
+	TArray<TSet<FString>> AssetPathOnDisk;
 
 	TMap<FString, TArray<D3D11_INPUT_ELEMENT_DESC>> ShaderToInputLayoutMap;
 	TMap<FString, FString> TextureToShaderMap;
-
-	TArray<UStaticMesh*> StaticMeshs;
 
 	// Deprecated
 	TMap<FString, FResourceData*> ResourceMap;
@@ -146,6 +147,7 @@ bool UResourceManager::Add(const FString& InFilePath, UObject* InObject)
 		Resources[typeIndex][NormalizedPath] = static_cast<T*>(InObject);
 		// 경로 저장
 		Resources[typeIndex][NormalizedPath]->SetFilePath(NormalizedPath);
+		RegisterAssetPathOnDisk<T>(NormalizedPath);
 		return true;
 	}
 	return false;
@@ -165,6 +167,18 @@ T* UResourceManager::Get(const FString& InFilePath)
 	}
 
 	return nullptr;
+}
+
+template<typename T>
+inline void UResourceManager::RegisterAssetPathOnDisk(const FString& InFilePath)
+{
+	FString NormalizedPath = NormalizePath(InFilePath);
+
+	uint8 typeIndex = static_cast<uint8>(GetResourceType<T>());
+	if(!AssetPathOnDisk[typeIndex].Contains(NormalizedPath))
+	{
+		AssetPathOnDisk[typeIndex].Add(NormalizedPath);
+	}
 }
 
 template<typename T, typename ...Args>
@@ -192,6 +206,8 @@ inline T* UResourceManager::Load(const FString& InFilePath, Args && ...InArgs)
 		Resource->Load(NormalizedPath, Device, std::forward<Args>(InArgs)...);
 		Resource->SetFilePath(NormalizedPath);
 		Resources[typeIndex][NormalizedPath] = Resource;
+
+		RegisterAssetPathOnDisk<T>(NormalizedPath);
 		return Resource;
 	}
 }
@@ -222,6 +238,7 @@ inline UShader* UResourceManager::Load(const FString& InFilePath, TArray<FShader
 		Resource->SetFilePath(NormalizedPath); // 이름 저장
 
 		Resources[typeIndex][NormalizedPath] = Resource;
+		RegisterAssetPathOnDisk<UShader>(NormalizedPath);
 		return Resource;
 	}
 }
@@ -274,21 +291,39 @@ TArray<FString> UResourceManager::GetAllFilePaths()
 {
 	TArray<FString> Paths;
 	uint8 TypeIndex = static_cast<uint8>(GetResourceType<T>());
-	if (TypeIndex >= Resources.size())
-	{
-		return Paths;
-	}
 
-	for (auto& Pair : Resources[TypeIndex])
+	//if constexpr (std::is_same_v<T, UStaticMesh> || std::is_same_v < T, UTexture))
+	//{
+	//	
+	//}
+
+	if (TypeIndex >= AssetPathOnDisk.size())
+		return Paths;
+
+	else
 	{
-		if (Pair.second)
+		for (FString Path : AssetPathOnDisk[TypeIndex])
 		{
-			const FString& Path = Pair.second->GetFilePath();
-			if (!Path.empty())
-			{
-				Paths.push_back(Path);
-			}
+			Paths.push_back(Path);
 		}
 	}
 	return Paths;
+
+	//if (TypeIndex >= Resources.size())
+	//{
+	//	return Paths;
+	//}
+
+	//for (auto& Pair : Resources[TypeIndex])
+	//{
+	//	if (Pair.second)
+	//	{
+	//		const FString& Path = Pair.second->GetFilePath();
+	//		if (!Path.empty())
+	//		{
+	//			Paths.push_back(Path);
+	//		}
+	//	}
+	//}
+	//return Paths;
 }

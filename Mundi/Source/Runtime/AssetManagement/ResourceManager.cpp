@@ -34,6 +34,7 @@ void UResourceManager::Initialize(ID3D11Device* InDevice, ID3D11DeviceContext* I
 {
     Device = InDevice;
     Resources.SetNum(static_cast<uint8>(ResourceType::End));
+    AssetPathOnDisk.SetNum(static_cast<uint8>(ResourceType::End));
 
     Context = InContext;
     //CreateGridMesh(GRIDNUM,"Grid");
@@ -48,6 +49,8 @@ void UResourceManager::Initialize(ID3D11Device* InDevice, ID3D11DeviceContext* I
     CreateTextBillboardTexture();
     CreateDefaultShader();
     CreateDefaultMaterial();
+
+    RegisterDiskAssetPath();
 }
 
 // 전체 해제
@@ -141,11 +144,6 @@ FMeshBVH* UResourceManager::GetOrBuildMeshBVH(const FString& ObjPath, const FSta
     NewBVH->Build(StaticMeshAsset->Vertices, StaticMeshAsset->Indices);
     MeshBVHCache.Add(ObjPath, NewBVH);
     return NewBVH;
-}
-
-void UResourceManager::SetStaticMeshs()
-{
-    StaticMeshs = GetAll<UStaticMesh>();
 }
 
 void UResourceManager::CreateAxisMesh(float Length, const FString& FilePath)
@@ -536,6 +534,60 @@ void UResourceManager::CreateTextBillboardTexture()
     UTexture* TextBillboardTexture = NewObject<UTexture>();
     TextBillboardTexture->Load("TextBillboard.dds",Device);
     Add<UTexture>("TextBillboard.dds", TextBillboardTexture);
+}
+
+bool HasPrefix(const fs::path& FilePath, const FString& PrefixLower)
+{
+    FString FileName = FilePath.filename().string();
+    if (FileName.size() < PrefixLower.size())
+    {
+        return false;
+    }
+
+    std::transform(FileName.begin(), FileName.begin() + PrefixLower.size(), FileName.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    return FileName.compare(0, PrefixLower.size(), PrefixLower) == 0;
+}
+
+void UResourceManager::RegisterDiskAssetPath()
+{
+    const fs::path DataDir(GDataDir);
+    
+    if (!fs::exists(DataDir) || !fs::is_directory(DataDir))
+    {
+        UE_LOG("FObjManager::Preload: Data directory not found: %s", DataDir.string().c_str());
+        return;
+    }
+    
+    for (const auto& Entry : fs::recursive_directory_iterator(DataDir))
+    {
+        if (!Entry.is_regular_file())
+            continue;
+    
+        const fs::path& Path = Entry.path();
+        FString Extension = Path.extension().string();
+        std::transform(Extension.begin(), Extension.end(), Extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    
+        FString PathStr = NormalizePath(Path.string());
+        if (Extension == ".obj")
+        {
+            RegisterAssetPathOnDisk<UStaticMesh>(PathStr);
+        }
+        else if (Extension == ".fbx")
+        {
+
+            if (HasPrefix(Path, "sm_"))
+            {
+                RegisterAssetPathOnDisk<UStaticMesh>(PathStr);
+            }
+
+        }
+        else if (Extension == ".dds" || Extension == ".jpg" || Extension == ".png")
+        {
+            RegisterAssetPathOnDisk<UTexture>(PathStr);
+        }
+    }
 }
 
 void UResourceManager::CheckAndReloadShaders(float DeltaTime)
