@@ -329,6 +329,14 @@ struct alignas(16) FVector4
 	FVector4& operator*=(float S) { SimdData = _mm_mul_ps(SimdData, _mm_set1_ps(S)); return *this; }
 	FVector4& operator/=(float S) { SimdData = _mm_div_ps(SimdData, _mm_set1_ps(S)); return *this; }
 
+	bool operator==(const FVector4& V) const
+	{
+		return std::fabs(X - V.X) < KINDA_SMALL_NUMBER &&
+			std::fabs(Y - V.Y) < KINDA_SMALL_NUMBER &&
+			std::fabs(Z - V.Z) < KINDA_SMALL_NUMBER &&
+			std::fabs(W - V.W) < KINDA_SMALL_NUMBER ;
+	}
+
 	FVector4 ComponentMin(const FVector4& B) const
 	{
 		return FVector4(_mm_min_ps(this->SimdData, B.SimdData));

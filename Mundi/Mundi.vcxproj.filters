@@ -433,6 +433,9 @@
     <ClCompile Include="Source\Runtime\AssetManagement\FbxLoader.cpp">
       <Filter>Source\Runtime\AssetManagement</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Runtime\AssetManagement\mikktspace.c">
+      <Filter>Source\Runtime\AssetManagement</Filter>
+    </ClCompile>
   </ItemGroup>
   <!-- ThirdParty/ImGui Files -->
   <!-- Source Files -->
@@ -896,6 +899,9 @@
       <Filter>Source\Runtime\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Source\Runtime\AssetManagement\FbxLoader.h">
+      <Filter>Source\Runtime\AssetManagement</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\AssetManagement\mikktspace.h">
       <Filter>Source\Runtime\AssetManagement</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "StaticMesh.h"
 #include "ObjManager.h"
+#include "FbxLoader.h"
 #include "ResourceManager.h"
 
 IMPLEMENT_CLASS(UStaticMesh)
@@ -16,7 +17,18 @@ void UStaticMesh::Load(const FString& InFilePath, ID3D11Device* InDevice, EVerte
 
     SetVertexType(InVertexType);
 
-    StaticMeshAsset = FObjManager::LoadObjStaticMeshAsset(InFilePath);
+    std::filesystem::path Path = InFilePath;
+    FString Extension = Path.extension().string();
+    std::transform(Extension.begin(), Extension.end(), Extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    if (Extension == ".obj")
+    {
+        StaticMeshAsset = FObjManager::LoadObjStaticMeshAsset(InFilePath);
+    }
+    else
+    {
+        StaticMeshAsset = UFbxLoader::GetInstance().LoadFbxMeshAsset(InFilePath);
+    }
 
     // 빈 버텍스, 인덱스로 버퍼 생성 방지
     if (StaticMeshAsset && 0 < StaticMeshAsset->Vertices.size() && 0 < StaticMeshAsset->Indices.size())

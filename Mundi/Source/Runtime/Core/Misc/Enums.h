@@ -138,7 +138,52 @@ struct FNormalVertex
         Ar << Vtx.tex;
         return Ar;
     }
+
+    bool operator==(const FNormalVertex& Other) const
+    {
+        return pos == Other.pos &&
+            normal == Other.normal &&
+            tex == Other.tex &&
+            Tangent == Other.Tangent &&
+            color == Other.color;
+    }
 };
+
+namespace std
+{
+    template<>
+    struct hash<FNormalVertex>
+    {
+        // 함수 객체 정의
+        size_t operator()(const FNormalVertex& Key) const noexcept
+        {
+            auto Combine = [](size_t Seed, size_t Value) -> size_t
+                {
+                    return Seed ^ (Value + 0x9e3779b9 + (Seed << 6) + (Seed >> 2));
+                };
+
+            // 함수 객체 생성, 호출
+            size_t H = std::hash<float>{}(Key.pos.X);
+
+            H = Combine(H, std::hash<float>{}(Key.pos.Y));
+            H = Combine(H, std::hash<float>{}(Key.pos.Z));
+            H = Combine(H, std::hash<float>{}(Key.normal.X));
+            H = Combine(H, std::hash<float>{}(Key.normal.Y));
+            H = Combine(H, std::hash<float>{}(Key.normal.Z));
+            H = Combine(H, std::hash<float>{}(Key.Tangent.X));
+            H = Combine(H, std::hash<float>{}(Key.Tangent.Y));
+            H = Combine(H, std::hash<float>{}(Key.Tangent.Z));
+            H = Combine(H, std::hash<float>{}(Key.Tangent.W));
+            H = Combine(H, std::hash<float>{}(Key.tex.X));
+            H = Combine(H, std::hash<float>{}(Key.tex.Y));
+            H = Combine(H, std::hash<float>{}(Key.color.X));
+            H = Combine(H, std::hash<float>{}(Key.color.Y));
+            H = Combine(H, std::hash<float>{}(Key.color.Z));
+            H = Combine(H, std::hash<float>{}(Key.color.W));
+            return H;
+        }
+    };
+}
 
 // Template specialization for TArray<FNormalVertex> to force element-by-element serialization
 namespace Serialization {
