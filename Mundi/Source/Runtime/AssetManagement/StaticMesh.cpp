@@ -23,7 +23,8 @@ void UStaticMesh::Load(const FString& InFilePath, ID3D11Device* InDevice, EVerte
 
     if (Extension == ".obj")
     {
-        StaticMeshAsset = FObjManager::LoadObjStaticMeshAsset(InFilePath);
+        // 내가 만든 거 아니라서 일단 땜빵함.
+        StaticMeshAsset = std::unique_ptr<FStaticMesh>(FObjManager::LoadObjStaticMeshAsset(InFilePath));
     }
     else
     {
@@ -34,9 +35,9 @@ void UStaticMesh::Load(const FString& InFilePath, ID3D11Device* InDevice, EVerte
     if (StaticMeshAsset && 0 < StaticMeshAsset->Vertices.size() && 0 < StaticMeshAsset->Indices.size())
     {
         CacheFilePath = StaticMeshAsset->CacheFilePath;
-        CreateVertexBuffer(StaticMeshAsset, InDevice, InVertexType);
-        CreateIndexBuffer(StaticMeshAsset, InDevice);
-        CreateLocalBound(StaticMeshAsset);
+        CreateVertexBuffer(StaticMeshAsset.get(), InDevice, InVertexType);
+        CreateIndexBuffer(StaticMeshAsset.get(), InDevice);
+        CreateLocalBound(StaticMeshAsset.get());
         VertexCount = static_cast<uint32>(StaticMeshAsset->Vertices.size());
         IndexCount = static_cast<uint32>(StaticMeshAsset->Indices.size());
     }
@@ -177,4 +178,5 @@ void UStaticMesh::ReleaseResources()
         IndexBuffer->Release();
         IndexBuffer = nullptr;
     }
+
 }

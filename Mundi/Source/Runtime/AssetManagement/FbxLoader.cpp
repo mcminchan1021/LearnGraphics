@@ -116,7 +116,7 @@ FbxScene* UFbxLoader::ImportFromFile(const FString& NormalizedPath)
 	return Scene;
 }
 
-FStaticMesh* UFbxLoader::LoadFbxMeshAsset(const FString& FilePath)
+std::unique_ptr<FStaticMesh> UFbxLoader::LoadFbxMeshAsset(const FString& FilePath)
 {
 	FString NormalizedPath = NormalizePath(FilePath);
 
@@ -127,7 +127,7 @@ FStaticMesh* UFbxLoader::LoadFbxMeshAsset(const FString& FilePath)
 		return nullptr;
 	}
 
-	FStaticMesh* ResultMesh = new FStaticMesh();
+	std::unique_ptr <FStaticMesh> ResultMesh = std::make_unique<FStaticMesh>();
 
 	// 머티리얼마다 갖게 될 인덱스(어차피 머티리얼 소팅을 해야하니까 머티리얼 기준으로 인덱스 버퍼를 만든다)
 	// ex) 0번 머티리얼은 3, 5, 9 ...폴리곤에서 사용 1번은 2, 7, ..사용 -> 0번은 3번 폴리곤 인덱스 1,2,3, 5번 폴리곤 인덱스 6, 7, 8... 저장
@@ -145,7 +145,7 @@ FStaticMesh* UFbxLoader::LoadFbxMeshAsset(const FString& FilePath)
 
 	SetTangent(CollectedVertices);
 
-	MergeVertices(ResultMesh, CollectedVertices, MaterialIndices);
+	MergeVertices(ResultMesh.get(), CollectedVertices, MaterialIndices);
 
 	return ResultMesh;
 }
@@ -367,11 +367,11 @@ void UFbxLoader::SetTangent(TArray<FNormalVertex>& CollectedVertices)
 	Interface.m_setTSpaceBasic = [](const SMikkTSpaceContext* pContext, const float fvTangent[], const float fSign, const int iFace, const int iVert)
 		{
 			TArray<FNormalVertex>* Data = static_cast<TArray<FNormalVertex>*>(pContext->m_pUserData);
-			FNormalVertex Vertex = Data->at(iFace * 3 + iVert);
-			Vertex.Tangent.X = fvTangent[0];
-			Vertex.Tangent.Y = fvTangent[1];
-			Vertex.Tangent.Z = fvTangent[2];
-			Vertex.Tangent.W = fSign;
+			FNormalVertex* Vertex = &Data->at(iFace * 3 + iVert);
+			Vertex->Tangent.X = fvTangent[0];
+			Vertex->Tangent.Y = fvTangent[1];
+			Vertex->Tangent.Z = fvTangent[2];
+			Vertex->Tangent.W = fSign;
 		};
 	Interface.m_setTSpace = nullptr;
 

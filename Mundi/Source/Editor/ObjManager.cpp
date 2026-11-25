@@ -216,17 +216,6 @@ bool ShouldRegenerateCache(const FString& ObjPath, const FString& BinPath, const
 	return false;
 }
 
-
-void FObjManager::Clear()
-{
-	for (auto& Pair : ObjStaticMeshMap)
-	{
-		delete Pair.second;
-	}
-
-	ObjStaticMeshMap.Empty();
-}
-
 // PathFileName의 bin을 로드 (없으면 생성) 해서 메모리에 캐싱 후 반환
 FStaticMesh* FObjManager::LoadObjStaticMeshAsset(const FString& PathFileName)
 {

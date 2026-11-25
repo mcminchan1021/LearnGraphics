@@ -154,8 +154,9 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     {
         normal = g_NormalTexColor.Sample(g_Sample2, uv);
         normal = normal * 2.0f - 1.0f;
+        normal.y = -normal.y;
         row_major float3x3 TBN;
-        float3 BiTangent = Input.Tangent.w * cross(Input.Tangent.xyz, Input.Normal);
+        float3 BiTangent = Input.Tangent.w * cross(Input.Normal, Input.Tangent.xyz);
         TBN._m00_m01_m02 = Input.Tangent.xyz;
         TBN._m10_m11_m12 = BiTangent;
         TBN._m20_m21_m22 = Input.Normal;

@@ -12,7 +12,7 @@ public:
 	static UFbxLoader& GetInstance();
 	UFbxLoader();
 
-	FStaticMesh* LoadFbxMeshAsset(const FString& FilePath);
+	std::unique_ptr<FStaticMesh> LoadFbxMeshAsset(const FString& FilePath);
 
 protected:
 	~UFbxLoader() override;

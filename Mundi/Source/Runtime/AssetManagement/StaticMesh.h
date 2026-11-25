@@ -26,8 +26,7 @@ public:
     uint32 GetVertexStride() const { return VertexStride; };
 
 	const FString& GetAssetPathFileName() const { return StaticMeshAsset ? StaticMeshAsset->PathFileName : FilePath; }
-    void SetStaticMeshAsset(FStaticMesh* InStaticMesh) { StaticMeshAsset = InStaticMesh; }
-	FStaticMesh* GetStaticMeshAsset() const { return StaticMeshAsset; }
+	FStaticMesh* GetStaticMeshAsset() const { return StaticMeshAsset.get(); }
 
     const TArray<FGroupInfo>& GetMeshGroupInfo() const { return StaticMeshAsset->GroupInfos; }
     bool HasMaterial() const { return StaticMeshAsset->bHasMaterial; }
@@ -66,7 +65,7 @@ private:
     EVertexLayoutType VertexType = EVertexLayoutType::PositionColorTexturNormal;  // Stride를 계산하기 위한 버텍스 타입
 
 	// CPU 리소스
-    FStaticMesh* StaticMeshAsset = nullptr;
+    std::unique_ptr<FStaticMesh> StaticMeshAsset;
 
     // 메시 단위 BVH (ResourceManager에서 캐싱, 소유)
     // 초기화되지 않는 멤버변수 (참조도 ResourceManager에서만 이루어짐) 
