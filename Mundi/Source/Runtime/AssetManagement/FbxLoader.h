@@ -28,6 +28,16 @@ private:
 	// eAllSame老锭 true 府畔
 	bool CollectMaterialData(FbxMesh* Mesh, TMap<FbxSurfaceMaterial*, TArray<uint32>>& MaterialIndices);
 	void ExtractMaterialData(FbxSurfaceMaterial* Material);
+
+	void GetCacheData(FStaticMesh* ResultMesh, const FString& CacheFilePath);
+
+	bool ShouldGenerateCache(const FString& CacheFilePath, const FString& FilePath);
+
+	void GenerateCache(FStaticMesh* ResultMesh, const FString& CacheFilePath);
 	FbxManager* SdkManager = nullptr;
 
+	// 后颇老 某教侩
+	TArray<FMaterialInfo> MaterialInfos;
+	FString ParentFolderPath;
+	//
 };

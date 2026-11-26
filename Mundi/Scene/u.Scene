@@ -1,0 +1,78 @@
+{
+  "Actors" : {
+    "22" : {
+      "Name" : "Directional Light Actor",
+      "OwnedComponents" : [{
+          "Id" : 23,
+          "Intensity" : 1.000000,
+          "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+          "ParentId" : 0,
+          "RelativeLocation" : [0.000000, 0.000000, 0.000000],
+          "RelativeRotationEuler" : [-62.900280, 16.769619, -62.900280],
+          "RelativeScale" : [1.000000, 1.000000, 1.000000],
+          "Temperature" : 6500.000000,
+          "Type" : "UDirectionalLightComponent",
+          "bHiddenInGame" : false,
+          "bIsActive" : true,
+          "bIsVisible" : true,
+          "bTickEnabled" : false
+        }],
+      "RootComponentId" : 23,
+      "Type" : "ADirectionalLightActor"
+    },
+    "24" : {
+      "Name" : "Ambient Light Actor",
+      "OwnedComponents" : [{
+          "Id" : 25,
+          "Intensity" : 0.100000,
+          "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+          "ParentId" : 0,
+          "RelativeLocation" : [0.000000, 0.000000, 0.000000],
+          "RelativeRotationEuler" : [0.000000, 0.000000, 0.000000],
+          "RelativeScale" : [1.000000, 1.000000, 1.000000],
+          "Temperature" : 6500.000000,
+          "Type" : "UAmbientLightComponent",
+          "bHiddenInGame" : false,
+          "bIsActive" : true,
+          "bIsVisible" : true,
+          "bTickEnabled" : false
+        }],
+      "RootComponentId" : 25,
+      "Type" : "AAmbientLightActor"
+    },
+    "642" : {
+      "Name" : "스태틱 메시_0",
+      "OwnedComponents" : [{
+          "Id" : 643,
+          "MaterialSlots" : [{
+              "AssetPath" : "Dark",
+              "Type" : "UMaterial"
+            }, {
+              "AssetPath" : "Unity_Material",
+              "Type" : "UMaterial"
+            }],
+          "ParentId" : 0,
+          "RelativeLocation" : [1.532815, -1.532816, 1.173165],
+          "RelativeRotationEuler" : [0.000000, -0.000000, 0.000000],
+          "RelativeScale" : [1.000000, 1.000000, 1.000000],
+          "StaticMesh" : "Data/SM_Untitled.fbx",
+          "Type" : "UStaticMeshComponent",
+          "bHiddenInGame" : false,
+          "bIsActive" : true,
+          "bIsVisible" : true,
+          "bTickEnabled" : false
+        }],
+      "RootComponentId" : 643,
+      "Type" : "AStaticMeshActor"
+    }
+  },
+  "NextUUID" : 649,
+  "PerspectiveCamera" : {
+    "FOV" : [60.000000],
+    "FarClip" : [50.000000],
+    "Location" : [-5.000000, 5.000000, 5.000000],
+    "NearClip" : [0.100000],
+    "Rotation" : [0.000000, 22.500000, -45.000000]
+  },
+  "Version" : 1
+}

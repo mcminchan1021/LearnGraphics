@@ -5,6 +5,8 @@
 #include "ResourceManager.h"
 #include "Material.h"
 #include "mikktspace.h"
+#include "WindowsBinReader.h"
+#include "WindowsBinWriter.h"
 #include <fbxsdk.h>
 #include <filesystem>
 
@@ -120,32 +122,47 @@ std::unique_ptr<FStaticMesh> UFbxLoader::LoadFbxMeshAsset(const FString& FilePat
 {
 	FString NormalizedPath = NormalizePath(FilePath);
 
-	FbxScene* Scene = ImportFromFile(NormalizedPath);
-	
-	if (!Scene)
-	{
-		return nullptr;
-	}
+	ParentFolderPath = NormalizedPath;
+	size_t Pos = ParentFolderPath.find_last_of("/");
+	ParentFolderPath = ParentFolderPath.substr(0, Pos);
 
 	std::unique_ptr <FStaticMesh> ResultMesh = std::make_unique<FStaticMesh>();
 
-	// 머티리얼마다 갖게 될 인덱스(어차피 머티리얼 소팅을 해야하니까 머티리얼 기준으로 인덱스 버퍼를 만든다)
-	// ex) 0번 머티리얼은 3, 5, 9 ...폴리곤에서 사용 1번은 2, 7, ..사용 -> 0번은 3번 폴리곤 인덱스 1,2,3, 5번 폴리곤 인덱스 6, 7, 8... 저장
-	// 1번 머티리얼은 ..인덱스 저장
-	TMap<FbxSurfaceMaterial*, TArray<uint32>> MaterialIndices;
-
-	FbxNode* RootNode = Scene->GetRootNode();
-	
-	TArray<FNormalVertex> CollectedVertices;
-	for (int Index = 0; Index < RootNode->GetChildCount(); Index++)
+	FString CacheFilePath = ConvertDataPathToCachePath(NormalizedPath);
+	if (ShouldGenerateCache(CacheFilePath, FilePath))
 	{
-		TraverseNode(*RootNode->GetChild(Index), CollectedVertices, MaterialIndices);
+		FbxScene* Scene = ImportFromFile(NormalizedPath);
+
+		if (!Scene)
+		{
+			return nullptr;
+		}
+
+		// 머티리얼마다 갖게 될 인덱스(어차피 머티리얼 소팅을 해야하니까 머티리얼 기준으로 인덱스 버퍼를 만든다)
+		// ex) 0번 머티리얼은 3, 5, 9 ...폴리곤에서 사용 1번은 2, 7, ..사용 -> 0번은 3번 폴리곤 인덱스 1,2,3, 5번 폴리곤 인덱스 6, 7, 8... 저장
+		// 1번 머티리얼은 ..인덱스 저장
+		TMap<FbxSurfaceMaterial*, TArray<uint32>> MaterialIndices;
+
+		FbxNode* RootNode = Scene->GetRootNode();
+
+		TArray<FNormalVertex> CollectedVertices;
+		for (int Index = 0; Index < RootNode->GetChildCount(); Index++)
+		{
+			TraverseNode(*RootNode->GetChild(Index), CollectedVertices, MaterialIndices);
+		}
+		ResultMesh->PathFileName = NormalizedPath;
+
+		SetTangent(CollectedVertices);
+
+		MergeVertices(ResultMesh.get(), CollectedVertices, MaterialIndices);
+
+		GenerateCache(ResultMesh.get(), CacheFilePath);
+
 	}
-	ResultMesh->PathFileName = NormalizedPath;
-
-	SetTangent(CollectedVertices);
-
-	MergeVertices(ResultMesh.get(), CollectedVertices, MaterialIndices);
+	else
+	{
+		GetCacheData(ResultMesh.get(), CacheFilePath);
+	}
 
 	return ResultMesh;
 }
@@ -441,7 +458,7 @@ bool UFbxLoader::CollectMaterialData(FbxMesh* Mesh, TMap<FbxSurfaceMaterial*, TA
 
 void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 {
-	auto GetTexturePath = [](FbxProperty& Property) -> FString
+	auto GetTexturePath = [ParentFolderPath = this->ParentFolderPath](FbxProperty& Property) -> FString
 		{
 			if (Property.IsValid())
 			{
@@ -454,7 +471,7 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 					FbxFileTexture* Texture = Property.GetSrcObject<FbxFileTexture>(0);
 					if (Texture)
 					{
-						return FString(Texture->GetFileName());
+						return ParentFolderPath + "/" + FString(Texture->GetRelativeFileName());
 					}
 				}
 			}
@@ -498,32 +515,95 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	FbxProperty Property;
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sDiffuse);
-	MaterialInfo.DiffuseTextureFileName = GetTexturePath(Property);
+	MaterialInfo.DiffuseTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sNormalMap);
-	MaterialInfo.NormalTextureFileName = GetTexturePath(Property);
+	MaterialInfo.NormalTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sAmbient);
-	MaterialInfo.AmbientTextureFileName = GetTexturePath(Property);
+	MaterialInfo.AmbientTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sSpecular);
-	MaterialInfo.SpecularTextureFileName = GetTexturePath(Property);
+	MaterialInfo.SpecularTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sEmissive);
-	MaterialInfo.EmissiveTextureFileName = GetTexturePath(Property);
+	MaterialInfo.EmissiveTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sTransparencyFactor);
-	MaterialInfo.TransparencyTextureFileName = GetTexturePath(Property);
+	MaterialInfo.TransparencyTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sShininess);
-	MaterialInfo.SpecularExponentTextureFileName = GetTexturePath(Property);
+	MaterialInfo.SpecularExponentTextureFileName =   GetTexturePath(Property);
+
+	MaterialInfos.Add(MaterialInfo);
 
 	UMaterial* Default = UResourceManager::GetInstance().GetDefaultMaterial();
 	// 안에서 텍스처 레지스터까지 다 해줌
 	NewMaterial->SetMaterialInfo(MaterialInfo);
 	NewMaterial->SetShader(Default->GetShader());
 	NewMaterial->SetShaderMacros(Default->GetShaderMacros());
-
+	
 	UResourceManager::GetInstance().Add<UMaterial>(MaterialInfo.MaterialName, NewMaterial);
+}
+
+void UFbxLoader::GetCacheData(FStaticMesh* ResultMesh, const FString& CacheFilePath)
+{
+	FWindowsBinReader Reader(CacheFilePath + ".bin");
+	if (!Reader.IsOpen())
+	{
+		throw std::runtime_error("Failed to open bin file for reading.");
+	}
+	Reader << *ResultMesh;
+	
+	Reader.Close();
+
+	FWindowsBinReader MatReader(CacheFilePath + ".mat.bin");
+	if (!MatReader.IsOpen())
+	{
+		throw std::runtime_error("Failed to open Mat.bin file for reading.");
+	}
+
+	Serialization::ReadArray<FMaterialInfo>(MatReader, MaterialInfos);
+	MatReader.Close();
+
+	ResultMesh->CacheFilePath = CacheFilePath + ".bin";
+
+	for (auto& MaterialInfo : MaterialInfos)
+	{
+		UMaterial* NewMaterial = NewObject<UMaterial>();
+
+		UMaterial* Default = UResourceManager::GetInstance().GetDefaultMaterial();
+		// 안에서 텍스처 레지스터까지 다 해줌
+		NewMaterial->SetMaterialInfo(MaterialInfo);
+		NewMaterial->SetShader(Default->GetShader());
+		NewMaterial->SetShaderMacros(Default->GetShaderMacros());
+
+		UResourceManager::GetInstance().Add<UMaterial>(MaterialInfo.MaterialName, NewMaterial);
+	}
+}
+
+bool UFbxLoader::ShouldGenerateCache(const FString& CacheFilePath, const FString& FilePath)
+{
+	FString BinFilePath = CacheFilePath + ".bin";
+	if (!fs::exists(BinFilePath) || (fs::last_write_time(BinFilePath) < fs::last_write_time(FilePath)))
+	{
+		return true;
+	}
+	return false;
+}
+
+void UFbxLoader::GenerateCache( FStaticMesh* ResultMesh, const FString& CacheFilePath)
+{
+	FString BinFilePath = CacheFilePath + ".bin";
+	FString MatFilePath = CacheFilePath + ".mat.bin";
+	// 새로운 캐시 파일(.bin) 저장
+	FWindowsBinWriter Writer(BinFilePath);
+	Writer << *ResultMesh;
+	Writer.Close();
+
+	FWindowsBinWriter MatWriter(MatFilePath);
+	Serialization::WriteArray<FMaterialInfo>(MatWriter, MaterialInfos);
+	MatWriter.Close();
+
 }
 
