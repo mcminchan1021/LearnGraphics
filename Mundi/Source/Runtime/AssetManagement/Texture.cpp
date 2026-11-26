@@ -46,7 +46,7 @@ void UTexture::Load(const FString& InFilePath, ID3D11Device* InDevice, bool bSRG
 
 					// DDS 변환 시도 (bSRGB 파라미터 전달)
 				DXGI_FORMAT TargetFormat = FTextureConverter::GetRecommendedFormat(true, bSRGB); // 알파는 일단 true로 가정
-				if (FTextureConverter::ConvertToDDS(InFilePath, DDSCachePath, TargetFormat))
+				if (FTextureConverter::ConvertToDDS(InFilePath, DDSCachePath, TargetFormat, bSRGB))
 				{
 					ActualLoadPath = DDSCachePath; // DDS 캐시 사용
 				}
@@ -108,7 +108,7 @@ void UTexture::Load(const FString& InFilePath, ID3D11Device* InDevice, bool bSRG
 			D3D11_BIND_SHADER_RESOURCE,
 			0, // cpuAccessFlags
 			0, // miscFlags
-			bSRGB ? DirectX::DDS_LOADER_FORCE_SRGB : DirectX::DDS_LOADER_DEFAULT,
+			bSRGB ? DirectX::DDS_LOADER_FORCE_SRGB : DirectX::DDS_LOADER_IGNORE_SRGB,
 			reinterpret_cast<ID3D11Resource**>(&Texture2D),
 			&ShaderResourceView
 		);
@@ -124,7 +124,7 @@ void UTexture::Load(const FString& InFilePath, ID3D11Device* InDevice, bool bSRG
 			D3D11_BIND_SHADER_RESOURCE,
 			0, // cpuAccessFlags
 			0, // miscFlags
-			bSRGB ? DirectX::WIC_LOADER_FORCE_SRGB : DirectX::WIC_LOADER_DEFAULT,
+			bSRGB ? DirectX::WIC_LOADER_FORCE_SRGB : DirectX::WIC_LOADER_IGNORE_SRGB,
 			reinterpret_cast<ID3D11Resource**>(&Texture2D),
 			&ShaderResourceView
 		);

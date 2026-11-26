@@ -29,7 +29,8 @@ public:
 	static bool ConvertToDDS(
 		const FString& SourcePath,
 		const FString& OutputPath = "",
-		DXGI_FORMAT Format = DXGI_FORMAT_BC3_UNORM
+		DXGI_FORMAT Format = DXGI_FORMAT_BC3_UNORM,
+		bool bSRGB = true
 	);
 
 	/**

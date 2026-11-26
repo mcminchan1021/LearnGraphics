@@ -11,10 +11,11 @@
 bool FTextureConverter::ConvertToDDS(
 	const FString& SourcePath,
 	const FString& OutputPath,
-	DXGI_FORMAT Format)
+	bool bSRGB)
 {
 	using namespace DirectX;
 
+	
 	// 1. 원본 이미지 로드
 	std::wstring WSourcePath = UTF8ToWide(SourcePath);
 	std::filesystem::path SourceFile(WSourcePath);
@@ -49,8 +50,9 @@ bool FTextureConverter::ConvertToDDS(
 	}
 	else
 	{
+		WIC_FLAGS WicFlags = bSRGB ? WIC_FLAGS_NONE : WIC_FLAGS_IGNORE_SRGB;
 		// 일반적인 포맷(PNG, JPG, BMP 등)은 WIC 사용
-		hr = LoadFromWICFile(WSourcePath.c_str(), WIC_FLAGS_NONE, &metadata, image);
+		hr = LoadFromWICFile(WSourcePath.c_str(), WicFlags, &metadata, image);
 	}
 
 	if (FAILED(hr))
@@ -59,6 +61,10 @@ bool FTextureConverter::ConvertToDDS(
 		       SourcePath.c_str(), hr);
 		return false;
 	}
+
+	DXGI_FORMAT Format = GetRecommendedFormat(true, bSRGB); // 알파는 일단 true로 가정
+
+	TEX_FILTER_FLAGS FilterFlags = bSRGB ? TEX_FILTER_DEFAULT | TEX_FILTER_SRGB : TEX_FILTER_DEFAULT;
 
 	// 2. 블록 압축 사용 시 4픽셀 정렬로 리사이즈
 	if (IsCompressed(Format))
@@ -76,9 +82,10 @@ bool FTextureConverter::ConvertToDDS(
 			       SourcePath.c_str(), (int)width, (int)height,
 			       (int)alignedWidth, (int)alignedHeight);
 
+			
 			ScratchImage resized;
 			hr = Resize(image.GetImages(), image.GetImageCount(), metadata,
-			            alignedWidth, alignedHeight, TEX_FILTER_DEFAULT, resized);
+			            alignedWidth, alignedHeight, FilterFlags, resized);
 
 			if (SUCCEEDED(hr))
 			{
@@ -97,7 +104,7 @@ bool FTextureConverter::ConvertToDDS(
 	if (bShouldGenerateMipmaps && metadata.mipLevels == 1)
 	{
 		hr = GenerateMipMaps(image.GetImages(), image.GetImageCount(), metadata,
-		                     TEX_FILTER_DEFAULT, 0, mipChain);
+		                     FilterFlags, 0, mipChain);
 		if (SUCCEEDED(hr))
 		{
 			image = std::move(mipChain);
@@ -109,9 +116,10 @@ bool FTextureConverter::ConvertToDDS(
 	ScratchImage compressed;
 	if (IsCompressed(Format))
 	{
+		TEX_COMPRESS_FLAGS CompressFlags = bSRGB ? TEX_COMPRESS_PARALLEL | TEX_COMPRESS_DITHER | TEX_COMPRESS_SRGB : TEX_COMPRESS_PARALLEL | TEX_COMPRESS_DITHER;
 		// 빠른 멀티스레드 압축
 		hr = Compress(image.GetImages(), image.GetImageCount(), metadata,
-		              Format, TEX_COMPRESS_PARALLEL | TEX_COMPRESS_DITHER,
+		              Format, CompressFlags,
 		              TEX_THRESHOLD_DEFAULT, compressed);
 
 		if (FAILED(hr))
