@@ -45,8 +45,7 @@ void UTexture::Load(const FString& InFilePath, ID3D11Device* InDevice, bool bSRG
 				UE_LOG("[UTexture] Converting texture to DDS: %s", InFilePath.c_str());
 
 					// DDS 변환 시도 (bSRGB 파라미터 전달)
-				DXGI_FORMAT TargetFormat = FTextureConverter::GetRecommendedFormat(true, bSRGB); // 알파는 일단 true로 가정
-				if (FTextureConverter::ConvertToDDS(InFilePath, DDSCachePath, TargetFormat, bSRGB))
+				if (FTextureConverter::ConvertToDDS(InFilePath, DDSCachePath, bSRGB))
 				{
 					ActualLoadPath = DDSCachePath; // DDS 캐시 사용
 				}
