@@ -58,7 +58,7 @@ FMatrix UCameraComponent::GetProjectionMatrix(float ViewportAspectRatio) const
     {
         return FMatrix::PerspectiveFovLH(FieldOfView * (PI / 180.0f),
             ViewportAspectRatio,
-            NearClip, FarClip);
+            FarClip, NearClip);
     }
     else
     {
@@ -71,7 +71,7 @@ FMatrix UCameraComponent::GetProjectionMatrix(float ViewportAspectRatio) const
 
 
         return FMatrix::OrthoLH(orthoWidth, orthoHeight,
-            NearClip, FarClip);
+            FarClip, NearClip);
         /*return FMatrix::OrthoLH_XForward(orthoWidth, orthoHeight,
             NearClip, FarClip);*/
     }
@@ -83,7 +83,7 @@ FMatrix UCameraComponent::GetProjectionMatrix(float ViewportAspectRatio, FViewpo
         return FMatrix::PerspectiveFovLH(
             FieldOfView * (PI / 180.0f),
             ViewportAspectRatio,
-            NearClip, FarClip);
+            FarClip, NearClip);
     }
     else
     {
@@ -97,7 +97,7 @@ FMatrix UCameraComponent::GetProjectionMatrix(float ViewportAspectRatio, FViewpo
         return FMatrix::OrthoLH(
             orthoWidth,
             orthoHeight,
-            NearClip, FarClip);
+            FarClip, NearClip);
         /*return FMatrix::OrthoLH_XForward(orthoWidth, orthoHeight,
             NearClip, FarClip);*/
     }

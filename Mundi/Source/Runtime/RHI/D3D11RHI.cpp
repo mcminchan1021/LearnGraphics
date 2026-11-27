@@ -89,7 +89,7 @@ void D3D11RHI::ClearAllBuffer()
     DeviceContext->ClearRenderTargetView(GetCurrentTargetRTV(), ClearId);
     DeviceContext->ClearRenderTargetView(IdBufferRTV, ClearId);
     
-    ClearDepthBuffer(1.0f, 0);                 // 깊이값 초기화
+    ClearDepthBuffer(0.0f, 0);                 // 깊이값 초기화
 }
 
 void D3D11RHI::ClearDepthBuffer(float Depth, UINT Stencil)
@@ -160,7 +160,7 @@ void D3D11RHI::CreateDepthStencilState()
 
     // 2) ReadOnly: LessEqual + Write ZERO
     desc.DepthEnable = TRUE;                            // 깊이 테스트를 켭니다.
-    desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;       // 일반적인 '가깝거나 같으면 통과' 규칙을 사용합니다.
+    desc.DepthFunc = D3D11_COMPARISON_GREATER_EQUAL;       // 일반적인 '가깝거나 같으면 통과' 규칙을 사용합니다.
     // 3. 뎁스 쓰기 관련 설정을 합니다. (핵심 부분)
     desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;  // 깊이 버퍼에 쓰지 않도록 설정합니다 (OFF).
     // 4. 스텐실 테스트는 사용하지 않습니다.
@@ -202,7 +202,7 @@ void D3D11RHI::CreateDepthStencilState()
     ZeroMemory(&desc, sizeof(desc));
     desc.DepthEnable = TRUE;
     desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-    desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+    desc.DepthFunc = D3D11_COMPARISON_GREATER_EQUAL;
     desc.StencilEnable = TRUE;
     desc.StencilReadMask = 0xFF;
     desc.StencilWriteMask = 0x00; // no stencil write
@@ -528,7 +528,7 @@ void D3D11RHI::CreateFrameBuffer()
     depthDesc.Height = swapDesc.BufferDesc.Height;
     depthDesc.MipLevels = 1;
     depthDesc.ArraySize = 1;
-    depthDesc.Format = DXGI_FORMAT_R24G8_TYPELESS; // Typeless 포맷으로 변경
+    depthDesc.Format = DXGI_FORMAT_R32_TYPELESS; // Typeless 포맷으로 변경
     depthDesc.SampleDesc.Count = 1;
     depthDesc.Usage = D3D11_USAGE_DEFAULT;
     depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE; // SRV도 바인딩 가능하게
@@ -538,7 +538,7 @@ void D3D11RHI::CreateFrameBuffer()
 
     // DepthStencilView 생성
     D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc = {};
-    dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT; // DSV용 포맷
+    dsvDesc.Format = DXGI_FORMAT_D32_FLOAT; // DSV용 포맷
     dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
     dsvDesc.Texture2D.MipSlice = 0;
 
@@ -546,7 +546,7 @@ void D3D11RHI::CreateFrameBuffer()
 
     // DepthSRV 생성
     D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-    srvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS; // SRV용 포맷 (depth만 읽음)
+    srvDesc.Format = DXGI_FORMAT_R32_FLOAT; // SRV용 포맷 (depth만 읽음)
     srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Texture2D.MostDetailedMip = 0;
     srvDesc.Texture2D.MipLevels = 1;
@@ -957,7 +957,7 @@ void D3D11RHI::CreateBackBufferAndDepthStencil(UINT width, UINT height)
     depthDesc.Height = height;
     depthDesc.MipLevels = 1;
     depthDesc.ArraySize = 1;
-    depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+    depthDesc.Format = DXGI_FORMAT_R32_TYPELESS;
     depthDesc.SampleDesc.Count = 1;               // 멀티샘플링 끄는 경우
     depthDesc.SampleDesc.Quality = 0;
     depthDesc.Usage = D3D11_USAGE_DEFAULT;

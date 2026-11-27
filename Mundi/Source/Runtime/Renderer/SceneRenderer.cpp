@@ -139,7 +139,7 @@ void FSceneRenderer::RenderWireframePath()
 	RenderOpaquePass(EViewModeIndex::VMI_Unlit);
 
 	// Wireframe으로 그리기
-	RHIDevice->ClearDepthBuffer(1.0f, 0);
+	RHIDevice->ClearDepthBuffer(0.0f, 0);
 	RHIDevice->RSSetState(ERasterizerMode::Wireframe);
 	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTarget);
 	RenderOpaquePass(EViewModeIndex::VMI_Unlit);
@@ -168,7 +168,7 @@ void FSceneRenderer::RenderSceneDepthPath()
 
 	float ClearColor[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 	RHIDevice->GetDeviceContext()->ClearRenderTargetView(RHIDevice->GetCurrentTargetRTV(), ClearColor);
-	RHIDevice->ClearDepthBuffer(1.0f, 0);
+	RHIDevice->ClearDepthBuffer(0.0f, 0);
 
 	// 2. Base Pass - Scene에 메시 그리기
 	RenderOpaquePass(EViewModeIndex::VMI_Unlit);
@@ -690,7 +690,7 @@ void FSceneRenderer::RenderOverayEditorPrimitivesPass()
 
 	// 뎁스 버퍼를 Clear하고 LessEqual로 그리기 때문에 오버레이로 표시되는데
 	// 오버레이 끼리는 깊이 테스트가 가능함
-	RHIDevice->ClearDepthBuffer(1.0f, 0);
+	RHIDevice->ClearDepthBuffer(0.0f, 0);
 
 	for (UPrimitiveComponent* GizmoComp : Proxies.OverlayPrimitives)
 	{
@@ -707,7 +707,7 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 	if (InMeshBatches.IsEmpty()) return;
 
 	// RHI 상태 초기 설정 (Opaque Pass 기본값)
-	RHIDevice->OMSetDepthStencilState(EComparisonFunc::LessEqual); // 깊이 쓰기 ON
+	RHIDevice->OMSetDepthStencilState(EComparisonFunc::GreaterEqual); // 깊이 쓰기 ON
 	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTargetWithId);
 
 	D3D11_VIEWPORT Vp = {};
