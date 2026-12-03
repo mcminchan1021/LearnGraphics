@@ -37,6 +37,7 @@ enum class EComparisonFunc
 	Always,
 	LessEqual,
 	GreaterEqual,
+	GreaterEqualReadOnly,
 	Disable,
 	LessEqualReadOnly,
 	// 필요시 추가 후 OMSetDepthStencilState 함수 수정
@@ -219,6 +220,7 @@ private:
 	ID3D11DepthStencilState* DepthStencilStateAlwaysNoWrite = nullptr;       // 기즈모/오버레이
 	ID3D11DepthStencilState* DepthStencilStateDisable = nullptr;              // 깊이 테스트/쓰기 모두 끔
 	ID3D11DepthStencilState* DepthStencilStateGreaterEqualWrite = nullptr;   // 선택사항
+	ID3D11DepthStencilState* DepthStencilStateGreaterEqualReadOnly = nullptr;   
 	// Stencil-based overlay control
 	ID3D11DepthStencilState* DepthStencilStateOverlayWriteStencil = nullptr;   // overlay writes stencil=1
 	ID3D11DepthStencilState* DepthStencilStateStencilRejectOverlay = nullptr;  // draw only where stencil==0

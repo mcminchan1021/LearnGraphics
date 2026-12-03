@@ -83,6 +83,7 @@ void FSceneRenderer::Render()
 	{
 		GWorld->GetLightManager()->UpdateLightBuffer(RHIDevice);	//라이트 구조체 버퍼 업데이트, 바인딩
 		RenderLitPath();
+		RenderSky();
 		RenderPostProcessingPasses();	// 후처리 체인 실행
 	}
 	else if (View->ViewMode == EViewModeIndex::VMI_Unlit)
@@ -128,7 +129,31 @@ void FSceneRenderer::RenderLitPath()
 		GWorld->GetLightManager()->GetDirectionalLightDirection());
 	// Base Pass
 	RenderOpaquePass(View->ViewMode);
+	
 	//RenderDecalPass();
+}
+
+void FSceneRenderer::RenderSky()
+{
+	FDirectionalLightInfo LightInfo{ GWorld->GetLightManager()->GetDirectionalLightInfo() };
+	if (!LightInfo.Direction.IsZero())
+	{
+		RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTarget);
+		RHIDevice->OMSetDepthStencilState(EComparisonFunc::GreaterEqualReadOnly);
+
+		UShader* FullScreenTriangleVS = UResourceManager::GetInstance().Load<UShader>("Shaders/Utility/FullScreenTriangle_VS.hlsl");
+		UShader* SkyPassPS = UResourceManager::GetInstance().Load<UShader>("Shaders/Pass/SkyPass_PS.hlsl");
+
+		if (!FullScreenTriangleVS || !FullScreenTriangleVS->GetVertexShader() || !SkyPassPS || !SkyPassPS->GetPixelShader())
+		{
+			UE_LOG("SkyPass 셰이더 없음!\n");
+			return;
+		}
+
+		RHIDevice->PrepareShader(FullScreenTriangleVS, SkyPassPS);
+		RHIDevice->DrawFullScreenQuad();
+	}
+	
 }
 
 void FSceneRenderer::RenderWireframePath()

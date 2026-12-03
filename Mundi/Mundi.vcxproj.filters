@@ -56,6 +56,9 @@
     <FxCompile Include="Shaders\Common\ShadowCal.hlsl">
       <Filter>Shaders\Common</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\Pass\SkyPass_PS.hlsl">
+      <Filter>Shaders\Pass</Filter>
+    </FxCompile>
   </ItemGroup>
   <!-- Root Files -->
   <ItemGroup>

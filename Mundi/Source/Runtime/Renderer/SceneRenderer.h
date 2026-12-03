@@ -66,6 +66,7 @@ public:
 private:
 	// Render Path
 	void RenderLitPath();
+	void RenderSky();
 	void RenderWireframePath();
 	void RenderSceneDepthPath();
 

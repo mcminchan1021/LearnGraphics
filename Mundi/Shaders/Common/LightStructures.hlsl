@@ -21,7 +21,9 @@ struct FDirectionalLightInfo
 {
     float4 Color;       // 16 bytes - FLinearColor (Intensity + Temperature 포함)
     float3 Direction;   // 12 bytes - FVector
-    float Padding;      // 4 bytes - 정렬을 위한 패딩
+    float AngularRadius;
+    float Radiance;
+    float3 Padding;      
 };
 
 struct FPointLightInfo

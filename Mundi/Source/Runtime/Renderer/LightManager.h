@@ -23,9 +23,10 @@ struct FAmbientLightInfo
 struct FDirectionalLightInfo
 {
     FLinearColor Color;     // 16 bytes - Color already includes Intensity and Temperature
-    FVector Direction;      // 12 bytes
-    float Padding;          // 4 bytes padding to reach 32 bytes (16-byte aligned)
-    // Total: 32 bytes
+    FVector Direction{ 0,0,0 };      // 12 bytes
+    float AngularRadius{ 0.1 };
+    float Radiance{ 1000.0f };
+    FVector Padding;         
 };
 
 struct FPointLightInfo
@@ -68,6 +69,7 @@ public:
 
     TArray<FPointLightInfo>& GetPointLightInfoList() { return PointLightInfoList; }
     TArray<FSpotLightInfo>& GetSpotLightInfoList() { return SpotLightInfoList; }
+    FDirectionalLightInfo GetDirectionalLightInfo() const;
     FVector GetDirectionalLightDirection();
 
     void RegisterLight(USpotLightComponent* LightComponent);

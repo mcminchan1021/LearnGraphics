@@ -82,7 +82,7 @@ void FShadowRenderer::RenderShadowPass(D3D11RHI* InDevice, const FVisibleRenderP
 
 			ID3D11ShaderResourceView* View[2]{ nullptr , nullptr};
 			DeviceContext->PSSetShaderResources(5, 2, View);
-			InDevice->OMSetDepthStencilState(EComparisonFunc::GreaterEqual);
+			//InDevice->OMSetDepthStencilState(EComparisonFunc::GreaterEqual);
 			DrawSpotShadowMap(InDevice, MeshBatchElements, SpotLightInfoList);
 			DrawDirectionalShadowMap(InDevice, MeshBatchElements, DirectionalLightDirection);
 
@@ -110,8 +110,9 @@ void FShadowRenderer::DrawDirectionalShadowMap(D3D11RHI* InDevice, TArray<FMeshB
 		float Far = Cam->GetFarClip();
 		float Near = Cam->GetNearClip();
 
+		InDevice->OMSetDepthStencilState(EComparisonFunc::LessEqual);
 		DeviceContext->RSSetState(DirectionalShadowRasterizerState);
-		DeviceContext->ClearDepthStencilView(DirectionalShadowDSV, D3D11_CLEAR_DEPTH, 0.0f, 0);
+		DeviceContext->ClearDepthStencilView(DirectionalShadowDSV, D3D11_CLEAR_DEPTH, 1.0f, 0);
 		DeviceContext->OMSetRenderTargets(0, nullptr, DirectionalShadowDSV);
 
 		CSMType CSMConstantType;
@@ -147,7 +148,7 @@ void FShadowRenderer::DrawDirectionalShadowMap(D3D11RHI* InDevice, TArray<FMeshB
 
 			FMatrix P = FMatrix::OrthoLHOffCenter(Sphere.Center.X - Sphere.Radius, Sphere.Center.X + Sphere.Radius,
 				Sphere.Center.Y - Sphere.Radius, Sphere.Center.Y + Sphere.Radius,
-				Sphere.Center.Z + Sphere.Radius, Sphere.Center.Z - Sphere.Radius);
+				Sphere.Center.Z - Sphere.Radius, Sphere.Center.Z + Sphere.Radius);
 
 			FMatrix VPMatrix = V * P;
 			CSMConstantType.VPMatrix[Index] = VPMatrix;
@@ -209,6 +210,7 @@ void FShadowRenderer::DrawSpotShadowMap(D3D11RHI* InDevice, TArray<FMeshBatchEle
 
 		DeviceContext->RSSetViewports(1, &Viewport);
 
+		InDevice->OMSetDepthStencilState(EComparisonFunc::GreaterEqual);
 		DeviceContext->RSSetState(SpotShadowRasterizerState);
 
 		DeviceContext->ClearDepthStencilView(SpotShadowDSV, D3D11_CLEAR_DEPTH, 0.0f, 0);
@@ -335,7 +337,7 @@ bool FShadowRenderer::CreateSpotShadowRasterizer(ID3D11Device* Device)
 {
 	D3D11_RASTERIZER_DESC ShadowRasterizerDesc{};
 	ShadowRasterizerDesc.CullMode = D3D11_CULL_BACK;
-	ShadowRasterizerDesc.DepthBias = 1000;
+	ShadowRasterizerDesc.DepthBias = 2;
 	ShadowRasterizerDesc.DepthBiasClamp = 0.0f;
 	ShadowRasterizerDesc.SlopeScaledDepthBias = 1.5f;
 	ShadowRasterizerDesc.FillMode = D3D11_FILL_SOLID;
@@ -355,7 +357,7 @@ bool FShadowRenderer::CreateDirectionalShadowMap(ID3D11Device* Device)
 	ShadowMapDesc.Width = DirectionalShadowMapSize * 2;
 	ShadowMapDesc.Height = DirectionalShadowMapSize * 2;
 	// SRV, DSV 둘다 사용해야하므로 TYPELESS
-	ShadowMapDesc.Format = DXGI_FORMAT_R32_TYPELESS;
+	ShadowMapDesc.Format = DXGI_FORMAT_R16_TYPELESS;
 	ShadowMapDesc.ArraySize = 1;
 	ShadowMapDesc.MipLevels = 1;
 	ShadowMapDesc.SampleDesc.Count = 1;
@@ -373,11 +375,11 @@ bool FShadowRenderer::CreateDirectionalShadowMap(ID3D11Device* Device)
 	return true;
 }
 
-bool FShadowRenderer::CreateDirectionalShadowSRV(ID3D11Device* Device)
+bool FShadowRenderer::CreateDirectionalShadowDSV(ID3D11Device* Device)
 {
 	D3D11_DEPTH_STENCIL_VIEW_DESC ShadowDSVDesc{};
 	ShadowDSVDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
-	ShadowDSVDesc.Format = DXGI_FORMAT_D32_FLOAT;
+	ShadowDSVDesc.Format = DXGI_FORMAT_D16_UNORM;
 	ShadowDSVDesc.Texture2D.MipSlice = 0;
 
 	if (FAILED(Device->CreateDepthStencilView(DirectionalShadowMap, &ShadowDSVDesc, &DirectionalShadowDSV)))
@@ -387,10 +389,10 @@ bool FShadowRenderer::CreateDirectionalShadowSRV(ID3D11Device* Device)
 	return true;
 }
 
-bool FShadowRenderer::CreateDirectionalShadowDSV(ID3D11Device* Device)
+bool FShadowRenderer::CreateDirectionalShadowSRV(ID3D11Device* Device)
 {
 	D3D11_SHADER_RESOURCE_VIEW_DESC ShadowSRVDesc{};
-	ShadowSRVDesc.Format = DXGI_FORMAT_R32_FLOAT;
+	ShadowSRVDesc.Format = DXGI_FORMAT_R16_UNORM;
 	ShadowSRVDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
 	ShadowSRVDesc.Texture2D.MipLevels = 1;
 	ShadowSRVDesc.Texture2D.MostDetailedMip = 0;
@@ -405,19 +407,18 @@ bool FShadowRenderer::CreateDirectionalShadowDSV(ID3D11Device* Device)
 
 bool FShadowRenderer::CreateDirectionalShadowSampler(ID3D11Device* Device)
 {
-	//reverse z 적용했으므로 픽셀이 CSM에서 벗어나면 0.0으로 지정해줘야함.
 	//PS에서 직접 클리핑 해주긴 하지만 나중에 PCF적용하면 범위 밖 샘플링이 꼭 터짐.
 	D3D11_SAMPLER_DESC ShadowSamplerDesc{};
 	ShadowSamplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
 	ShadowSamplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
 	ShadowSamplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
-	ShadowSamplerDesc.BorderColor[0] = 0.0f;
-	ShadowSamplerDesc.BorderColor[1] = 0.0f;
-	ShadowSamplerDesc.BorderColor[2] = 0.0f;
-	ShadowSamplerDesc.BorderColor[3] = 0.0f;
+	ShadowSamplerDesc.BorderColor[0] = 1.0f;
+	ShadowSamplerDesc.BorderColor[1] = 1.0f;
+	ShadowSamplerDesc.BorderColor[2] = 1.0f;
+	ShadowSamplerDesc.BorderColor[3] = 1.0f;
 	ShadowSamplerDesc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
 	// 내가 지정한 값이랑 텍셀 값이랑 비교해서 크거나 같으면 참 (reversed z) 
-	ShadowSamplerDesc.ComparisonFunc = D3D11_COMPARISON_GREATER_EQUAL;
+	ShadowSamplerDesc.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;
 	// 밉맵 쓰는 경우 카메라 거리에 따라 접근할 수 있는 밉맵 최소, 최대 레벨
 	ShadowSamplerDesc.MinLOD = .0f;
 	ShadowSamplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
@@ -431,12 +432,11 @@ bool FShadowRenderer::CreateDirectionalShadowSampler(ID3D11Device* Device)
 
 bool FShadowRenderer::CreateDirectionalShadowRasterizer(ID3D11Device* Device)
 {
-	//reverse z 적용했으므로 바이어스도 다 음수
 	D3D11_RASTERIZER_DESC ShadowRasterizerDesc{};
 	ShadowRasterizerDesc.CullMode = D3D11_CULL_BACK;
-	ShadowRasterizerDesc.DepthBias = -1000;
+	ShadowRasterizerDesc.DepthBias = 1000;
 	ShadowRasterizerDesc.DepthBiasClamp = 0.0f;
-	ShadowRasterizerDesc.SlopeScaledDepthBias = -1.5f;
+	ShadowRasterizerDesc.SlopeScaledDepthBias = 1.5f;
 	ShadowRasterizerDesc.FillMode = D3D11_FILL_SOLID;
 	ShadowRasterizerDesc.FrontCounterClockwise = false;
 	ShadowRasterizerDesc.DepthClipEnable = FALSE;

@@ -1,14 +1,14 @@
 {
   "Actors" : {
-    "22" : {
+    "643" : {
       "Name" : "Directional Light Actor",
       "OwnedComponents" : [{
-          "Id" : 23,
+          "Id" : 645,
           "Intensity" : 1.000000,
           "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
           "ParentId" : 0,
           "RelativeLocation" : [0.000000, 0.000000, 0.000000],
-          "RelativeRotationEuler" : [-80.992302, 26.243599, 25.788845],
+          "RelativeRotationEuler" : [-72.086517, 26.906605, -7.647885],
           "RelativeScale" : [1.000000, 1.000000, 1.000000],
           "Temperature" : 6500.000000,
           "Type" : "UDirectionalLightComponent",
@@ -17,13 +17,13 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 23,
+      "RootComponentId" : 645,
       "Type" : "ADirectionalLightActor"
     },
-    "24" : {
+    "646" : {
       "Name" : "Ambient Light Actor",
       "OwnedComponents" : [{
-          "Id" : 25,
+          "Id" : 648,
           "Intensity" : 0.100000,
           "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
           "ParentId" : 0,
@@ -37,20 +37,20 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 25,
+      "RootComponentId" : 648,
       "Type" : "AAmbientLightActor"
     },
-    "642" : {
+    "649" : {
       "Name" : "스태틱 메시_0",
       "OwnedComponents" : [{
-          "Id" : 643,
+          "Id" : 651,
           "MaterialSlots" : [{
               "AssetPath" : "Material.001",
               "Type" : "UMaterial"
             }],
           "ParentId" : 0,
           "RelativeLocation" : [1.532815, -1.532816, 37.132881],
-          "RelativeRotationEuler" : [0.000000, -0.000000, 0.000000],
+          "RelativeRotationEuler" : [0.000000, -0.000000, 0.676171],
           "RelativeScale" : [5.000000, 5.000000, 5.000000],
           "StaticMesh" : "Data/FBXModel/SM_mountain.fbx",
           "Type" : "UStaticMeshComponent",
@@ -59,17 +59,42 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 643,
+      "RootComponentId" : 651,
+      "Type" : "AStaticMeshActor"
+    },
+    "661" : {
+      "Name" : "스태틱 메시_0",
+      "OwnedComponents" : [{
+          "Id" : 662,
+          "MaterialSlots" : [{
+              "AssetPath" : "Dark",
+              "Type" : "UMaterial"
+            }, {
+              "AssetPath" : "Unity_Material",
+              "Type" : "UMaterial"
+            }],
+          "ParentId" : 0,
+          "RelativeLocation" : [-1156.244141, -647.098083, 38.056744],
+          "RelativeRotationEuler" : [0.000000, -0.000000, 0.000000],
+          "RelativeScale" : [1.000000, 1.000000, 1.000000],
+          "StaticMesh" : "Data/FBXModel/SM_Untitled.fbx",
+          "Type" : "UStaticMeshComponent",
+          "bHiddenInGame" : false,
+          "bIsActive" : true,
+          "bIsVisible" : true,
+          "bTickEnabled" : false
+        }],
+      "RootComponentId" : 662,
       "Type" : "AStaticMeshActor"
     }
   },
-  "NextUUID" : 650,
+  "NextUUID" : 667,
   "PerspectiveCamera" : {
     "FOV" : [60.000000],
     "FarClip" : [3909.000000],
-    "Location" : [1067.502075, -482.041168, 101.301773],
+    "Location" : [-1160.310425, -649.608154, 39.436825],
     "NearClip" : [0.100000],
-    "Rotation" : [0.000000, 5.500052, 117.199272]
+    "Rotation" : [0.000000, 7.600015, 31.198803]
   },
   "Version" : 1
 }

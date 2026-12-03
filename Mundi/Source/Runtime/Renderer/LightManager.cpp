@@ -144,6 +144,14 @@ void FLightManager::ClearAllLightList()
 	LightComponentList.clear();
 }
 
+FDirectionalLightInfo FLightManager::GetDirectionalLightInfo() const
+{
+	if (DirectionalLightList.Num() > 0)
+		return DirectionalLightList[0]->GetLightInfo();
+	else
+		return FDirectionalLightInfo();
+}
+
 FVector FLightManager::GetDirectionalLightDirection()
 {
 	if (DirectionalLightList.Num() > 0)

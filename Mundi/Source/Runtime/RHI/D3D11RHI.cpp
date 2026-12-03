@@ -1,6 +1,8 @@
 ﻿#include "pch.h"
 #include "StatsOverlayD2D.h"
 #include "Color.h"
+#include <wrl/client.h>
+#include <dxgi1_6.h>
 
 void D3D11RHI::Initialize(HWND hWindow)
 {
@@ -182,6 +184,9 @@ void D3D11RHI::CreateDepthStencilState()
     desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
     desc.DepthFunc = D3D11_COMPARISON_GREATER_EQUAL;
     Device->CreateDepthStencilState(&desc, &DepthStencilStateGreaterEqualWrite);
+
+    desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+    Device->CreateDepthStencilState(&desc, &DepthStencilStateGreaterEqualReadOnly);
 
     // 6) OverlayWriteStencil: Always + NoWriteDepth + Stencil=REPLACE 1
     ZeroMemory(&desc, sizeof(desc));
@@ -471,7 +476,31 @@ void D3D11RHI::CreateDeviceAndSwapChain(HWND hWindow)
     createDeviceFlags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
-    HRESULT hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
+    Microsoft::WRL::ComPtr<IDXGIFactory1> Factory1;
+    CreateDXGIFactory1(IID_PPV_ARGS(&Factory1));
+
+    Microsoft::WRL::ComPtr<IDXGIAdapter1> Adapter;
+    Microsoft::WRL::ComPtr<IDXGIFactory6> Factory6;
+
+    if (SUCCEEDED(Factory1.As(&Factory6)))
+    {
+        for (int i = 0; Factory6->EnumAdapterByGpuPreference(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&Adapter))
+            != DXGI_ERROR_NOT_FOUND; i++)
+        {
+            DXGI_ADAPTER_DESC1 Desc;
+            Adapter->GetDesc1(&Desc);
+            if ((Desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) == 0)
+                break;
+
+            Adapter.Reset();
+        }
+    }
+
+    D3D_DRIVER_TYPE DriverType = Adapter ?
+        D3D_DRIVER_TYPE_UNKNOWN
+        : D3D_DRIVER_TYPE_HARDWARE;
+
+    HRESULT hr = D3D11CreateDeviceAndSwapChain(Adapter.Get(), DriverType, nullptr,
         createDeviceFlags,
         featurelevels, ARRAYSIZE(featurelevels), D3D11_SDK_VERSION,
         &swapchaindesc, &SwapChain, &Device, nullptr, &DeviceContext);
@@ -506,7 +535,7 @@ void D3D11RHI::CreateFrameBuffer()
     SceneColorDesc.Height = swapDesc.BufferDesc.Height;
     SceneColorDesc.MipLevels = 1;
     SceneColorDesc.ArraySize = 1;
-    SceneColorDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;  // 색상 포맷
+    SceneColorDesc.Format = DXGI_FORMAT_R16G16B16A16_UNORM;  // 색상 포맷
     SceneColorDesc.SampleDesc.Count = 1;
     SceneColorDesc.Usage = D3D11_USAGE_DEFAULT;
     SceneColorDesc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
@@ -832,6 +861,9 @@ void D3D11RHI::OMSetDepthStencilState(EComparisonFunc Func)
         DeviceContext->OMSetDepthStencilState(DepthStencilStateLessEqualWrite, 0);
         break;
     case EComparisonFunc::GreaterEqual:
+        DeviceContext->OMSetDepthStencilState(DepthStencilStateGreaterEqualWrite, 0);
+        break;
+    case EComparisonFunc::GreaterEqualReadOnly:
         DeviceContext->OMSetDepthStencilState(DepthStencilStateGreaterEqualWrite, 0);
         break;
     case EComparisonFunc::LessEqualReadOnly:
