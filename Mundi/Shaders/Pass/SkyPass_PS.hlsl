@@ -18,10 +18,15 @@ float4 mainPS(PS_INPUT Input) : SV_TARGET
     float4 WorldPos = mul(ClipPos, InverseViewMatrix);
 
     float3 ViewDirection = normalize(WorldPos.xyz - CameraPosition);
+
+    float3 HorizontalColor = float3(0.55f, 0.75f, 1.05f);
+    float3 ZenithColor = float3(0.1f, 0.28f, 0.75f);
+    float3 SkyColor = lerp(HorizontalColor, ZenithColor, pow(saturate(ViewDirection.z), 0.6));
+
     float AngularRadius = dot(ViewDirection, -DirectionalLight.Direction);
 
     float SunFactor = AngularRadius >= 0.999998;
 
-    return float4(SunFactor * DirectionalLight.Radiance * float3(1, 1, 1), 1);
+    return float4(SkyColor + SunFactor * DirectionalLight.Radiance * float3(1, 1, 1), 1);
 
 }

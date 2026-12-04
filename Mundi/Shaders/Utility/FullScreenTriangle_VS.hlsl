@@ -49,7 +49,9 @@ VS_OUTPUT mainVS(uint VertexID : SV_VertexID)
     // 뷰포트의 UV 공간 크기 (전체 화면 기준)
     float2 ViewportUVSpan = ViewportRect.zw * ScreenSize.zw;
 
-    // 로컬 UV를 뷰포트 영역에 맞게 스케일링하고 오프셋을 더해 최종 UV를 구함
+    // 현재 엔진 구조: 씬을 스크린 전체 텍스처에서 작은 영역에 계속 핑퐁하며 그리는 방식
+    // uv를 0~1로 정하면 핑퐁 할 때마다 UI때문에 빈칸으로 남겨둔 영역까지 샘플링해서 핑퐁 할 때마다 씬이 작아짐.
+    // 씬 영역을 샘플링해서 스크린 전체 텍스처에 그 씬 뷰포트만큼 그리고 다시 그 뷰포트 영역 비율 구해서 샘플링하고 반복
     Out.TexCoord = ViewportStartUV + (LocalUV * ViewportUVSpan);
     
     return Out;
