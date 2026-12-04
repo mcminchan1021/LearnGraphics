@@ -180,7 +180,7 @@ public:
 
 private:
 	void CreateDeviceAndSwapChain(HWND hWindow); // 여기서 디바이스, 디바이스 컨택스트, 스왑체인, 뷰포트를 초기화한다
-	void CreateFrameBuffer();
+	void CreateBackBuffer();
 	void CreateIdBuffer();
 	void CreateRasterizerState();
 	void CreateConstantBuffer(ID3D11Buffer** ConstantBuffer, uint32 Size);
@@ -191,7 +191,7 @@ private:
 	void ReleaseSamplerState();
 	void ReleaseBlendState();
 	void ReleaseRasterizerState(); // rs
-	void ReleaseFrameBuffer(); // fb, rtv
+	void ReleaseBackBuffer(); // fb, rtv
 	void ReleaseIdBuffer();
 	void ReleaseDeviceAndSwapChain();
 
@@ -228,7 +228,7 @@ private:
 	ID3D11BlendState* BlendStateTransparent{};
 	ID3D11BlendState* BlendStateOpaque{};
 
-	ID3D11Texture2D* FrameBuffer{};
+	ID3D11Texture2D* BackBuffer{};
 	ID3D11Texture2D* IdBuffer{};
 	ID3D11Texture2D* IdStagingBuffer{};
 

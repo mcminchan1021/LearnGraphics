@@ -8,7 +8,7 @@ void D3D11RHI::Initialize(HWND hWindow)
 {
     // 이곳에서 Device, DeviceContext, viewport, swapchain를 초기화한다
     CreateDeviceAndSwapChain(hWindow);
-    CreateFrameBuffer();
+    CreateBackBuffer();
     CreateIdBuffer();
     CreateRasterizerState();
     CreateBlendState();
@@ -76,8 +76,8 @@ void D3D11RHI::Release()
     if (NoCullRasterizerState) { NoCullRasterizerState->Release();   NoCullRasterizerState = nullptr; }
 
     ReleaseBlendState();
-    // RTV/DSV/FrameBuffer
-    ReleaseFrameBuffer();
+    // RTV/DSV/BackBuffer
+    ReleaseBackBuffer();
     ReleaseIdBuffer();
 
     // Device + SwapChain
@@ -512,20 +512,20 @@ void D3D11RHI::CreateDeviceAndSwapChain(HWND hWindow)
     ViewportInfo = { 0.0f, 0.0f, (float)swapchaindesc.BufferDesc.Width, (float)swapchaindesc.BufferDesc.Height, 0.0f, 1.0f };
 }
 
-void D3D11RHI::CreateFrameBuffer()
+void D3D11RHI::CreateBackBuffer()
 {
     DXGI_SWAP_CHAIN_DESC swapDesc;
     SwapChain->GetDesc(&swapDesc);
 
     // 백 버퍼 가져오기
-    SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&FrameBuffer);
+    SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&BackBuffer);
 
     // 렌더 타겟 뷰 생성
-    D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
-    framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
-    framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+    D3D11_RENDER_TARGET_VIEW_DESC BackBufferRTVdesc = {};
+    BackBufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+    BackBufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
 
-    Device->CreateRenderTargetView(FrameBuffer, &framebufferRTVdesc, &BackBufferRTV);
+    Device->CreateRenderTargetView(BackBuffer, &BackBufferRTVdesc, &BackBufferRTV);
 
     // =====================================
     // 핑퐁(ping-pong) 버퍼 텍스처 생성 (SRV 지원)
@@ -746,7 +746,7 @@ void D3D11RHI::ReleaseRasterizerState()
     DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
 }
 
-void D3D11RHI::ReleaseFrameBuffer()
+void D3D11RHI::ReleaseBackBuffer()
 {
     // BackBufferRTV를 먼저 해제 (View가 Texture보다 먼저)
     if (BackBufferRTV)
@@ -755,11 +755,11 @@ void D3D11RHI::ReleaseFrameBuffer()
         BackBufferRTV = nullptr;
     }
 
-    // FrameBuffer는 SwapChain에서 GetBuffer()로 가져온 것이므로 Release 필요
-    if (FrameBuffer)
+    // BackBuffer는 SwapChain에서 GetBuffer()로 가져온 것이므로 Release 필요
+    if (BackBuffer)
     {
-        FrameBuffer->Release();
-        FrameBuffer = nullptr;
+        BackBuffer->Release();
+        BackBuffer = nullptr;
     }
 
     // 모든 View를 먼저 해제 (중요: View -> Texture 순서)
@@ -928,7 +928,7 @@ void D3D11RHI::OnResize(UINT NewWidth, UINT NewHeight)
 
 
     // 기존 리소스 해제
-    ReleaseFrameBuffer();
+    ReleaseBackBuffer();
     ReleaseIdBuffer();
 
     // 스왑체인 버퍼 리사이즈
@@ -946,7 +946,7 @@ void D3D11RHI::OnResize(UINT NewWidth, UINT NewHeight)
     }
 
     // 새 프레임버퍼/RTV/DSV 생성
-    CreateFrameBuffer();
+    CreateBackBuffer();
     CreateIdBuffer();
 
     // 뷰포트 갱신
@@ -966,18 +966,18 @@ void D3D11RHI::CreateBackBufferAndDepthStencil(UINT width, UINT height)
     if (DepthStencilView) { DepthStencilView->Release(); DepthStencilView = nullptr; }
 
     // 1) 백버퍼에서 RTV 생성
-    ID3D11Texture2D* backBuffer = nullptr;
-    HRESULT hr = SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
-    if (FAILED(hr) || !backBuffer) {
+    ID3D11Texture2D* BackBuffer = nullptr;
+    HRESULT hr = SwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&BackBuffer);
+    if (FAILED(hr) || !BackBuffer) {
         UE_LOG("GetBuffer(0) failed.\n");
         return;
     }
 
-    D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
-    framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
-    framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
-    hr = Device->CreateRenderTargetView(backBuffer, &framebufferRTVdesc, &BackBufferRTV);
-    backBuffer->Release();
+    D3D11_RENDER_TARGET_VIEW_DESC BackBufferRTVdesc = {};
+    BackBufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+    BackBufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+    hr = Device->CreateRenderTargetView(BackBuffer, &BackBufferRTVdesc, &BackBufferRTV);
+    BackBuffer->Release();
     if (FAILED(hr) || !BackBufferRTV) {
         UE_LOG("CreateRenderTargetView failed.\n");
         return;

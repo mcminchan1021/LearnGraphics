@@ -27,7 +27,7 @@
 //
 //    // create
 //    virtual void CreateDeviceAndSwapChain(HWND hWindow) = 0;;
-//    virtual void CreateFrameBuffer() = 0;
+//    virtual void CreateBackBuffer() = 0;
 //    virtual void CreateRasterizerState() = 0;
 //    virtual void CreateConstantBuffer() = 0;
 //    virtual void CreateBlendState() = 0;
