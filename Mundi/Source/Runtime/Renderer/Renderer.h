@@ -11,6 +11,7 @@ class UStaticMesh;
 class UBillboardComponent;
 class UPrimitiveComponent;
 class FShadowRenderer;
+class FBloomPass;
 struct FMaterialSlot;
 
 class URenderer
@@ -28,6 +29,7 @@ public:
 
 	UPrimitiveComponent* GetPrimitiveCollided(int MouseX, int MouseY) const;
 	FShadowRenderer& GetShadowRenderer();
+	FBloomPass& GetBloomRenderer();
 
 	// Batch Line Rendering System
 	void BeginLineBatch();
@@ -64,5 +66,6 @@ private:
 	ACameraActor* CurrentCamera = nullptr;
 
 	std::unique_ptr<FShadowRenderer> ShadowRenderer;
+	std::unique_ptr<FBloomPass> BloomRenderer;
 };
 

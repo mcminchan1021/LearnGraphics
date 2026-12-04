@@ -32,6 +32,7 @@
 #include "SceneRenderer.h"
 #include "SceneView.h"
 #include "ShadowRenderer.h"
+#include "BloomPass.h"
 
 #include <Windows.h>
 
@@ -40,6 +41,8 @@ URenderer::URenderer(D3D11RHI* InDevice) : RHIDevice(InDevice)
 	InitializeLineBatch();
 	ShadowRenderer = std::make_unique<FShadowRenderer>();
 	ShadowRenderer->Initialize(InDevice);
+	BloomRenderer = std::make_unique<FBloomPass>();
+	BloomRenderer->Initialize(InDevice, InDevice->GetViewportWidth(), InDevice->GetViewportHeight());
 }
 
 URenderer::~URenderer()
@@ -119,6 +122,11 @@ UPrimitiveComponent* URenderer::GetPrimitiveCollided(int MouseX, int MouseY) con
 FShadowRenderer& URenderer::GetShadowRenderer()
 {
 	return *ShadowRenderer;
+}
+
+FBloomPass& URenderer::GetBloomRenderer()
+{
+	return *BloomRenderer;
 }
 
 void URenderer::InitializeLineBatch()

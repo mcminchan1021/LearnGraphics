@@ -41,6 +41,7 @@
 #include "TileLightCuller.h"
 #include "LineComponent.h"
 #include "ShadowRenderer.h"
+#include "BloomPass.h"
 
 FSceneRenderer::FSceneRenderer(UWorld* InWorld, FSceneView* InView, URenderer* InOwnerRenderer)
 	: World(InWorld)
@@ -84,6 +85,7 @@ void FSceneRenderer::Render()
 		GWorld->GetLightManager()->UpdateLightBuffer(RHIDevice);	//라이트 구조체 버퍼 업데이트, 바인딩
 		RenderLitPath();
 		RenderSky();
+		OwnerRenderer->GetBloomRenderer().RenderBloomPass(RHIDevice);
 		RenderPostProcessingPasses();	// 후처리 체인 실행
 	}
 	else if (View->ViewMode == EViewModeIndex::VMI_Unlit)
@@ -243,20 +245,6 @@ void FSceneRenderer::PrepareView()
 	Vp.MinDepth = 0.0f;
 	Vp.MaxDepth = 1.0f;
 	RHIDevice->GetDeviceContext()->RSSetViewports(1, &Vp);
-
-	// 뷰포트 상수 버퍼 설정 (View->ViewRect, RHIDevice 크기 정보 사용)
-	FViewportConstants ViewConstData;
-	// 1. 뷰포트 정보 채우기
-	ViewConstData.ViewportRect.X = Vp.TopLeftX;
-	ViewConstData.ViewportRect.Y = Vp.TopLeftY;
-	ViewConstData.ViewportRect.Z = Vp.Width;
-	ViewConstData.ViewportRect.W = Vp.Height;
-	// 2. 전체 화면(렌더 타겟) 크기 정보 채우기
-	ViewConstData.ScreenSize.X = static_cast<float>(RHIDevice->GetViewportWidth());
-	ViewConstData.ScreenSize.Y = static_cast<float>(RHIDevice->GetViewportHeight());
-	ViewConstData.ScreenSize.Z = 1.0f / RHIDevice->GetViewportWidth();
-	ViewConstData.ScreenSize.W = 1.0f / RHIDevice->GetViewportHeight();
-	RHIDevice->SetAndUpdateConstantBuffer((FViewportConstants)ViewConstData);
 
 	// 공통 상수 버퍼 설정 (View, Projection 등) - 루프 전에 한 번만
 	FVector CameraPos = View->ViewLocation;
@@ -561,6 +549,7 @@ void FSceneRenderer::RenderPostProcessingPasses()
 	RHIDevice->OMSetDepthStencilState(EComparisonFunc::Always);
 	RHIDevice->OMSetBlendState(false);
 
+	RHIDevice->SetViewport(RHIDevice->GetViewportWidth(), RHIDevice->GetViewportHeight());
 	// 쉐이더 설정
 	UShader* FullScreenTriangleVS = UResourceManager::GetInstance().Load<UShader>("Shaders/Utility/FullScreenTriangle_VS.hlsl");
 	UShader* HeightFogPS = UResourceManager::GetInstance().Load<UShader>("Shaders/PostProcess/HeightFog_PS.hlsl");
@@ -996,6 +985,12 @@ void FSceneRenderer::CompositeToBackBuffer()
 		return; // 가드가 자동으로 스왑을 되돌리고 SRV를 해제해줌
 	}
 
+	ID3D11ShaderResourceView* BloomSRV = OwnerRenderer->GetBloomRenderer().GetBloomSRV();
+	if (BloomSRV)
+	{
+		RHIDevice->GetDeviceContext()->PSSetShaderResources(1, 1, &BloomSRV);
+		RHIDevice->PSSetClampSampler(1);
+	}
 	// 4. 셰이더 리소스 바인딩
 	RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 1, &SourceSRV);
 	RHIDevice->GetDeviceContext()->PSSetSamplers(0, 1, &SamplerState);

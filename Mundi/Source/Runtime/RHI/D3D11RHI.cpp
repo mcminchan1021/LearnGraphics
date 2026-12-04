@@ -536,7 +536,7 @@ void D3D11RHI::CreateBackBuffer()
     SceneColorDesc.Height = swapDesc.BufferDesc.Height;
     SceneColorDesc.MipLevels = 1;
     SceneColorDesc.ArraySize = 1;
-    SceneColorDesc.Format = DXGI_FORMAT_R16G16B16A16_UNORM;  // 색상 포맷
+    SceneColorDesc.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;  // 색상 포맷
     SceneColorDesc.SampleDesc.Count = 1;
     SceneColorDesc.Usage = D3D11_USAGE_DEFAULT;
     SceneColorDesc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;

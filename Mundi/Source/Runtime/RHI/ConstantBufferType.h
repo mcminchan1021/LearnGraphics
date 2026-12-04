@@ -140,20 +140,11 @@ struct FLightBufferType
     FVector2D Padding;
 };
 
-// b10 고유번호 고정
-struct FViewportConstants
+struct FBloomConstants
 {
-    // x = Viewport TopLeftX
-    // y = Viewport TopLeftY
-    // z = Viewport Width
-    // w = Viewport Height
-    FVector4 ViewportRect;
-
-    // x = Screen Width (전체 렌더 타겟 너비)
-    // y = Screen Height (전체 렌더 타겟 높이)
-    // z = 1.0f / Screen Width
-    // w = 1.0f / Screen Height
-    FVector4 ScreenSize;
+    FVector2D TexelSize;
+    float FilterRadius;
+    float Padding;
 };
 
 struct CameraBufferType // b7
@@ -190,7 +181,7 @@ MACRO(ViewProjBufferType)           \
 MACRO(ColorBufferType)              \
 MACRO(CameraBufferType)             \
 MACRO(FLightBufferType)             \
-MACRO(FViewportConstants)           \
+MACRO(FBloomConstants)           \
 MACRO(FTileCullingBufferType)       \
 
 
@@ -214,5 +205,5 @@ CONSTANT_BUFFER_INFO(CSMType, 5, true, true)
 CONSTANT_BUFFER_INFO(DecalBufferType, 6, true, true)
 CONSTANT_BUFFER_INFO(CameraBufferType, 7, true, true)  // b7, VS+PS (UberLit.hlsl과 일치)
 CONSTANT_BUFFER_INFO(FLightBufferType, 8, true, true)
-CONSTANT_BUFFER_INFO(FViewportConstants, 10, true, false)   // 뷰 포트 크기에 따라 전체 화면 복사를 보정하기 위해 설정 (10번 고유번호로 사용)
+CONSTANT_BUFFER_INFO(FBloomConstants, 10, false, true)   // 뷰 포트 크기에 따라 전체 화면 복사를 보정하기 위해 설정 (10번 고유번호로 사용)
 CONSTANT_BUFFER_INFO(FTileCullingBufferType, 11, false, true)  // b11, PS only (UberLit.hlsl과 일치)

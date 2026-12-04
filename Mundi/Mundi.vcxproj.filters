@@ -59,6 +59,12 @@
     <FxCompile Include="Shaders\Pass\SkyPass_PS.hlsl">
       <Filter>Shaders\Pass</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\Pass\BloomPassDown_PS.hlsl">
+      <Filter>Shaders\Pass</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Pass\BloomPassUp_PS.hlsl">
+      <Filter>Shaders\Pass</Filter>
+    </FxCompile>
   </ItemGroup>
   <!-- Root Files -->
   <ItemGroup>

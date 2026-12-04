@@ -1,29 +1,29 @@
 {
   "Actors" : {
-    "643" : {
+    "646" : {
       "Name" : "Directional Light Actor",
       "OwnedComponents" : [{
-          "Id" : 645,
-          "Intensity" : 1.000000,
+          "Id" : 648,
+          "Intensity" : 300.000000,
           "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
           "ParentId" : 0,
           "RelativeLocation" : [0.000000, 0.000000, 0.000000],
-          "RelativeRotationEuler" : [-72.086517, 26.906605, -7.647885],
+          "RelativeRotationEuler" : [-72.086517, 26.906605, -176.701981],
           "RelativeScale" : [1.000000, 1.000000, 1.000000],
-          "Temperature" : 6500.000000,
+          "Temperature" : 6500.759766,
           "Type" : "UDirectionalLightComponent",
           "bHiddenInGame" : false,
           "bIsActive" : true,
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 645,
+      "RootComponentId" : 648,
       "Type" : "ADirectionalLightActor"
     },
-    "646" : {
+    "649" : {
       "Name" : "Ambient Light Actor",
       "OwnedComponents" : [{
-          "Id" : 648,
+          "Id" : 651,
           "Intensity" : 0.100000,
           "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
           "ParentId" : 0,
@@ -37,13 +37,13 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 648,
+      "RootComponentId" : 651,
       "Type" : "AAmbientLightActor"
     },
-    "649" : {
+    "652" : {
       "Name" : "스태틱 메시_0",
       "OwnedComponents" : [{
-          "Id" : 651,
+          "Id" : 654,
           "MaterialSlots" : [{
               "AssetPath" : "Material.001",
               "Type" : "UMaterial"
@@ -59,10 +59,10 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 651,
+      "RootComponentId" : 654,
       "Type" : "AStaticMeshActor"
     },
-    "661" : {
+    "660" : {
       "Name" : "스태틱 메시_0",
       "OwnedComponents" : [{
           "Id" : 662,
@@ -88,13 +88,13 @@
       "Type" : "AStaticMeshActor"
     }
   },
-  "NextUUID" : 667,
+  "NextUUID" : 671,
   "PerspectiveCamera" : {
     "FOV" : [60.000000],
     "FarClip" : [3909.000000],
-    "Location" : [-1160.310425, -649.608154, 39.436825],
+    "Location" : [-1164.959473, -648.202942, 39.477543],
     "NearClip" : [0.100000],
-    "Rotation" : [0.000000, 7.600015, 31.198803]
+    "Rotation" : [0.000000, -8.000002, 15.099027]
   },
   "Version" : 1
 }

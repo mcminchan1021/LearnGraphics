@@ -5,10 +5,12 @@ struct FBloomPass
 {
 public:
 
+	FBloomPass() = default;
+	~FBloomPass();
 	void Initialize(D3D11RHI* InDeivce, uint32 Width, uint32 Height);
 	void Resize(D3D11RHI* InDeivce, uint32 Width, uint32 Height);
 
-
+	ID3D11ShaderResourceView* GetBloomSRV() const { return BloomSRVs[0]; }
 	void RenderBloomPass(D3D11RHI* InDevice);
 
 	void Release();

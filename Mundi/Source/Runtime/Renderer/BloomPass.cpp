@@ -1,6 +1,11 @@
 #include "pch.h"
 #include "BloomPass.h"
 
+FBloomPass::~FBloomPass()
+{
+	Release();
+}
+
 void FBloomPass::Initialize(D3D11RHI* InDevice, uint32 Width, uint32 Height)
 {
 	D3D11_TEXTURE2D_DESC TexDesc{};
@@ -58,14 +63,16 @@ void FBloomPass::RenderBloomPass(D3D11RHI* InDevice)
 
 	InDevice->OMSetDepthStencilState(EComparisonFunc::Always);
 	UShader* FullScreenTriangleVS = UResourceManager::GetInstance().Load<UShader>("Shaders/Utility/FullScreenTriangle_VS.hlsl");
-	UShader* BloomPassPS = UResourceManager::GetInstance().Load<UShader>("Shaders/Pass/BloomPass_PS.hlsl");
-
-	InDevice->PrepareShader(FullScreenTriangleVS, BloomPassPS);
+	UShader* BloomPassDownPS = UResourceManager::GetInstance().Load<UShader>("Shaders/Pass/BloomPassDown_PS.hlsl");
+	UShader* BloooPassUpPS = UResourceManager::GetInstance().Load<UShader>("Shaders/Pass/BloomPassUp_PS.hlsl");
+	InDevice->PrepareShader(FullScreenTriangleVS, BloomPassDownPS);
 
 	InDevice->PSSetClampSampler(0);
 
 	ID3D11ShaderResourceView* CurrentSRV = InDevice->GetCurrentSourceSRV();
 
+	ID3D11ShaderResourceView* NullSRV = nullptr;
+	DeviceContext->PSSetShaderResources(1, 1, &NullSRV);
 	for (int MipIndex = 0; MipIndex < MIP_COUNT; MipIndex++)
 	{
 
@@ -73,13 +80,50 @@ void FBloomPass::RenderBloomPass(D3D11RHI* InDevice)
 
 		uint32 VPWidth = Mip0Width >> MipIndex;
 		uint32 VPHeight = Mip0Height >> MipIndex;
-		InDevice->SetViewport(VPWidth, VPHeight);
+		D3D11_VIEWPORT VP{};
+		VP.TopLeftX = VP.TopLeftY = 0;
+		VP.Width = VPWidth;
+		VP.Height = VPHeight;
+		VP.MinDepth = 0;
+		VP.MaxDepth = 1;
+		DeviceContext->RSSetViewports(1, &VP);
 
 		DeviceContext->PSSetShaderResources(0, 1, &CurrentSRV);
 
 		CurrentSRV = BloomSRVs[MipIndex];
-		//텍셀 사이즈 상수버퍼 넘겨줘야함
+		
+		FBloomConstants BloomConstants;
+		BloomConstants.TexelSize.X = 1.0f / (VPWidth << 1);
+		BloomConstants.TexelSize.Y = 1.0f / (VPHeight << 1);
+
+		InDevice->SetAndUpdateConstantBuffer(BloomConstants);
+
+		InDevice->DrawFullScreenQuad();
 	}
+
+	InDevice->PrepareShader(FullScreenTriangleVS, BloooPassUpPS);
+	InDevice->GetDeviceContext()->OMSetBlendState(BloomBlendState, nullptr, 0xffffffff);
+	for (int MipIndex = MIP_COUNT - 2; MipIndex >= 0; MipIndex--)
+	{
+		ID3D11ShaderResourceView* NullSRV = nullptr;
+		DeviceContext->PSSetShaderResources(0, 1, &NullSRV);
+		DeviceContext->OMSetRenderTargets(1, &BloomRTVs[MipIndex], nullptr);
+
+		uint32 VPWidth = Mip0Width >> MipIndex;
+		uint32 VPHeight = Mip0Height >> MipIndex;
+		D3D11_VIEWPORT VP{};
+		VP.TopLeftX = VP.TopLeftY = 0;
+		VP.Width = VPWidth;
+		VP.Height = VPHeight;
+		VP.MinDepth = 0;
+		VP.MaxDepth = 1;
+		DeviceContext->RSSetViewports(1, &VP);
+
+		DeviceContext->PSSetShaderResources(0, 1, &BloomSRVs[MipIndex + 1]);
+
+		InDevice->DrawFullScreenQuad();
+	}
+	InDevice->OMSetBlendState(false);
 }
 
 void FBloomPass::Release()

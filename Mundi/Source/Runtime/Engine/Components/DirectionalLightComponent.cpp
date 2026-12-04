@@ -5,6 +5,7 @@
 
 UDirectionalLightComponent::UDirectionalLightComponent()
 {
+	SetIntensity(300);
 }
 
 UDirectionalLightComponent::~UDirectionalLightComponent()
@@ -28,8 +29,9 @@ FDirectionalLightInfo UDirectionalLightComponent::GetLightInfo() const
 {
 	FDirectionalLightInfo Info;
 	// Use GetLightColorWithIntensity() to include Temperature + Intensity
-	Info.Color = GetLightColorWithIntensity();
+	Info.Color = GetLightColor();
 	Info.Direction = GetLightDirection();
+	Info.Radiance = GetIntensity();
 	Info.Padding = 0.0f; // 패딩 초기화
 
 	return Info;
