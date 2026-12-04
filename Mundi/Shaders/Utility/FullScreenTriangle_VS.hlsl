@@ -1,19 +1,5 @@
 // 화면을 가득 채우는 사각형(삼각형 2개)을 만드는 VS
 // C++ 코드에서 DeviceContext->Draw(6, 0); 으로 호출해야 합니다.
-
-// C++의 FViewportConstants 구조체와 데이터가 매핑됩니다.
-cbuffer ViewportConstants : register(b10)
-{
-    // x: Viewport TopLeftX, y: Viewport TopLeftY
-    // z: Viewport Width,   w: Viewport Height
-    float4 ViewportRect;
-    
-    // x: Screen Width      (전체 렌더 타겟 너비)
-    // y: Screen Height     (전체 렌더 타겟 높이)
-    // z: 1.0f / Screen W,  w: 1.0f / Screen H
-    float4 ScreenSize;
-}
-
 // 셰이더의 출력 구조체 정의
 struct VS_OUTPUT
 {
@@ -41,18 +27,7 @@ VS_OUTPUT mainVS(uint VertexID : SV_VertexID)
 
     // 1. 클립 공간 위치는 항상 전체 화면(-1 ~ 1)을 채우도록 설정
     Out.Position = float4(Positions[VertexID], 0.0f, 1.0f);
-    float2 LocalUV = LocalUVs[VertexID];
 
-    // 2. 뷰포트의 위치와 크기를 사용하여 최종 UV 좌표 계산
-    // 뷰포트의 시작 UV 좌표 (전체 화면 기준)
-    float2 ViewportStartUV = ViewportRect.xy * ScreenSize.zw;
-    // 뷰포트의 UV 공간 크기 (전체 화면 기준)
-    float2 ViewportUVSpan = ViewportRect.zw * ScreenSize.zw;
-
-    // 현재 엔진 구조: 씬을 스크린 전체 텍스처에서 작은 영역에 계속 핑퐁하며 그리는 방식
-    // uv를 0~1로 정하면 핑퐁 할 때마다 UI때문에 빈칸으로 남겨둔 영역까지 샘플링해서 핑퐁 할 때마다 씬이 작아짐.
-    // 씬 영역을 샘플링해서 스크린 전체 텍스처에 그 씬 뷰포트만큼 그리고 다시 그 뷰포트 영역 비율 구해서 샘플링하고 반복
-    Out.TexCoord = ViewportStartUV + (LocalUV * ViewportUVSpan);
-    
+    Out.TexCoord = LocalUVs[VertexID];
     return Out;
 }

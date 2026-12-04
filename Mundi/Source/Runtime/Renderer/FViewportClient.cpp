@@ -172,8 +172,18 @@ void FViewportClient::MouseButtonDown(FViewport* Viewport, int32 X, int32 Y, int
 	FVector2D ViewportSize(static_cast<float>(Viewport->GetSizeX()), static_cast<float>(Viewport->GetSizeY()));
 	FVector2D ViewportOffset(static_cast<float>(Viewport->GetStartX()), static_cast<float>(Viewport->GetStartY()));
 
-	// X, Y are already local coordinates within the viewport, convert to global coordinates for picking
-	FVector2D ViewportMousePos(static_cast<float>(X) + ViewportOffset.X, static_cast<float>(Y) + ViewportOffset.Y);
+	// X, Y are already local coordinates within the viewport
+	FVector2D ViewportMousePos(static_cast<float>(X), static_cast<float>(Y));
+	
+	// 스크린에 맞게 그리고 나서, 그걸 viewport에 맞게 백버퍼에 그린 상황이고, 그래서 ID버퍼가 컬러버퍼보다 비율이 큰 상황이다(스크린 : 뷰포트만큼, ID버퍼는 그대로 두고 컬러버퍼만 뷰포트에 맞추니까)
+	// 마우스가 스크린 좌표계에 있으므로, 그대로 클릭하면 컬러 버퍼랑 안 맞게 뷰포트가 이동된 만큼 반대로 위치가 튀는 것처럼 보인다.
+	// x축만 따로 봐서 x축으로 뷰포트가 100만큼 평행이동 했다면, 피킹 마우스 좌표를 -100만큼 되돌려놔야하고
+	// 만약 x축 비율이 90퍼로 줄었다면, 반대 비율로 늘려줘야 뷰포트랑 id퍼버가 딱 맞게 된다. 
+	// 컬러버퍼에 위치한 점이 id버퍼에 1대1 대응하려면 어떻게 역 변환해야할까 생각해보면 된다. 
+	// 근데 마우스좌표가 이미 상위 함수에서 뷰포트 로컬로 변환된 것 같아서 비율만 늘려줬다. 
+	FVector2D ScreenSize = UInputManager::GetInstance().GetScreenSize();
+	ViewportMousePos.X *= ScreenSize.X / ViewportSize.X;
+	ViewportMousePos.Y *= ScreenSize.Y / ViewportSize.Y;
 	UPrimitiveComponent* PickedComponent = nullptr;
 	TArray<AActor*> AllActors = World->GetActors();
 	if (Button == 0)
@@ -183,8 +193,6 @@ void FViewportClient::MouseButtonDown(FViewport* Viewport, int32 X, int32 Y, int
 
 		bIsMouseButtonDown = true;
 		// 뷰포트의 실제 aspect ratio 계산
-		float PickingAspectRatio = ViewportSize.X / ViewportSize.Y;
-		if (ViewportSize.Y == 0) PickingAspectRatio = 1.0f; // 0으로 나누기 방지
 		if (World->GetGizmoActor()->GetbIsHovering())
 		{
 			return;

@@ -26,10 +26,6 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
-	// Viewport size for current draw context (used by overlay/gizmo scaling)
-	void SetCurrentViewportSize(uint32 InWidth, uint32 InHeight) { CurrentViewportWidth = InWidth; CurrentViewportHeight = InHeight; }
-	uint32 GetCurrentViewportWidth() const { return CurrentViewportWidth; }
-	uint32 GetCurrentViewportHeight() const { return CurrentViewportHeight; }
 	UPrimitiveComponent* GetPrimitiveCollided(int MouseX, int MouseY) const;
 	FShadowRenderer& GetShadowRenderer();
 
@@ -48,10 +44,6 @@ public:
 private:
 	D3D11RHI* RHIDevice;    // NOTE: 개발 편의성을 위해서 DX11를 종속적으로 사용한다 (URHIDevice를 사용하지 않음)
 
-	// Current viewport size (per FViewport draw); 0 if unset
-
-	uint32 CurrentViewportWidth = 0;
-	uint32 CurrentViewportHeight = 0;
 
 	// Batch Line Rendering System using UDynamicMesh for efficiency
 	ULineDynamicMesh* DynamicLineMesh = nullptr;

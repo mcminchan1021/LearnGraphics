@@ -228,17 +228,18 @@ bool FSceneRenderer::IsValid() const
 
 void FSceneRenderer::PrepareView()
 {
-	OwnerRenderer->SetCurrentViewportSize(View->ViewRect.Width(), View->ViewRect.Height());
 
-	// FSceneRenderer 멤버 변수(View->ViewMatrix, View->ProjectionMatrix)를 채우는 대신
-	// FSceneView의 멤버를 직접 사용합니다. (예: RenderOpaquePass에서 View->ViewMatrix 사용)
 
 	// 뷰포트 크기 설정
 	D3D11_VIEWPORT Vp = {};
-	Vp.TopLeftX = (float)View->ViewRect.MinX;
+	/*Vp.TopLeftX = (float)View->ViewRect.MinX;
 	Vp.TopLeftY = (float)View->ViewRect.MinY;
 	Vp.Width = (float)View->ViewRect.Width();
-	Vp.Height = (float)View->ViewRect.Height();
+	Vp.Height = (float)View->ViewRect.Height();*/
+	Vp.TopLeftX = 0;
+	Vp.TopLeftY = 0;
+	Vp.Width = static_cast<float>(RHIDevice->GetViewportWidth());
+	Vp.Height = static_cast<float>(RHIDevice->GetViewportHeight());
 	Vp.MinDepth = 0.0f;
 	Vp.MaxDepth = 1.0f;
 	RHIDevice->GetDeviceContext()->RSSetViewports(1, &Vp);
@@ -736,10 +737,10 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTargetWithId);
 
 	D3D11_VIEWPORT Vp = {};
-	Vp.TopLeftX = (float)View->ViewRect.MinX;
-	Vp.TopLeftY = (float)View->ViewRect.MinY;
-	Vp.Width = (float)View->ViewRect.Width();
-	Vp.Height = (float)View->ViewRect.Height();
+	Vp.TopLeftX = 0;
+	Vp.TopLeftY = 0;
+	Vp.Width = static_cast<float>(RHIDevice->GetViewportWidth());
+	Vp.Height = static_cast<float>(RHIDevice->GetViewportHeight());
 	Vp.MinDepth = 0.0f;
 	Vp.MaxDepth = 1.0f;
 	RHIDevice->GetDeviceContext()->RSSetViewports(1, &Vp);
@@ -975,6 +976,15 @@ void FSceneRenderer::CompositeToBackBuffer()
 
 	// 2. 렌더 타겟을 백버퍼로 설정 (깊이 버퍼 없음)
 	RHIDevice->OMSetRenderTargets(ERTVMode::BackBufferWithoutDepth);
+
+	D3D11_VIEWPORT Vp = {};
+	Vp.TopLeftX = (float)View->ViewRect.MinX;
+	Vp.TopLeftY = (float)View->ViewRect.MinY;
+	Vp.Width = (float)View->ViewRect.Width();
+	Vp.Height = (float)View->ViewRect.Height();
+	Vp.MinDepth = 0.0f;
+	Vp.MaxDepth = 1.0f;
+	RHIDevice->GetDeviceContext()->RSSetViewports(1, &Vp);
 
 	// 3. 텍스처 및 샘플러 설정
 	// 이제 RHI_SRV_Index가 아닌, 현재 상태에 맞는 Source SRV를 직접 가져옴
