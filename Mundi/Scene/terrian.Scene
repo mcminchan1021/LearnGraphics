@@ -3,8 +3,9 @@
     "646" : {
       "Name" : "Directional Light Actor",
       "OwnedComponents" : [{
+          "AngularRadius" : 0.999900,
           "Id" : 648,
-          "Intensity" : 300.000000,
+          "Intensity" : 80.000000,
           "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
           "ParentId" : 0,
           "RelativeLocation" : [0.000000, 0.000000, 0.000000],
@@ -88,7 +89,7 @@
       "Type" : "AStaticMeshActor"
     }
   },
-  "NextUUID" : 671,
+  "NextUUID" : 670,
   "PerspectiveCamera" : {
     "FOV" : [60.000000],
     "FarClip" : [3909.000000],

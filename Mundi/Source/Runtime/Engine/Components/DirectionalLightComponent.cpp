@@ -16,6 +16,7 @@ IMPLEMENT_CLASS(UDirectionalLightComponent)
 
 BEGIN_PROPERTIES(UDirectionalLightComponent)
 	MARK_AS_COMPONENT("디렉셔널 라이트", "방향성 라이트 (태양광 같은 평행광) 컴포넌트입니다.")
+	ADD_PROPERTY_RANGE(float, AngularRadius, "DirectionalLight", 0.9f, 0.99999999f, true, "ff")
 END_PROPERTIES()
 
 FVector UDirectionalLightComponent::GetLightDirection() const
@@ -32,6 +33,7 @@ FDirectionalLightInfo UDirectionalLightComponent::GetLightInfo() const
 	Info.Color = GetLightColor();
 	Info.Direction = GetLightDirection();
 	Info.Radiance = GetIntensity();
+	Info.AngularRadius = AngularRadius;
 	Info.Padding = 0.0f; // 패딩 초기화
 
 	return Info;

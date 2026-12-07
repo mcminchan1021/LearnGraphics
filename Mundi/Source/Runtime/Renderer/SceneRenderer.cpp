@@ -724,7 +724,7 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 	// RHI 상태 초기 설정 (Opaque Pass 기본값)
 	RHIDevice->OMSetDepthStencilState(EComparisonFunc::GreaterEqual); // 깊이 쓰기 ON
 	RHIDevice->OMSetRenderTargets(ERTVMode::SceneColorTargetWithId);
-
+	RHIDevice->RSSetState(ERasterizerMode::Solid);
 	D3D11_VIEWPORT Vp = {};
 	Vp.TopLeftX = 0;
 	Vp.TopLeftY = 0;

@@ -865,7 +865,7 @@ void D3D11RHI::OMSetDepthStencilState(EComparisonFunc Func)
         DeviceContext->OMSetDepthStencilState(DepthStencilStateGreaterEqualWrite, 0);
         break;
     case EComparisonFunc::GreaterEqualReadOnly:
-        DeviceContext->OMSetDepthStencilState(DepthStencilStateGreaterEqualWrite, 0);
+        DeviceContext->OMSetDepthStencilState(DepthStencilStateGreaterEqualReadOnly, 0);
         break;
     case EComparisonFunc::LessEqualReadOnly:
         DeviceContext->OMSetDepthStencilState(DepthStencilStateLessEqualReadOnly, 0);

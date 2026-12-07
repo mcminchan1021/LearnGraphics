@@ -36,4 +36,5 @@ public:
 protected:
 	// Direction Gizmo (shows light direction)
 	class UGizmoArrowComponent* DirectionGizmo = nullptr;
+	float AngularRadius = 0.9999f;
 };

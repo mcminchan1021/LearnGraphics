@@ -25,8 +25,8 @@ float4 mainPS(PS_INPUT Input) : SV_TARGET
 
     float AngularRadius = dot(ViewDirection, -DirectionalLight.Direction);
 
-    float SunFactor = AngularRadius >= 0.99998;
+    float SunFactor = AngularRadius >= DirectionalLight.AngularRadius;
 
-    return float4(SkyColor + SunFactor * DirectionalLight.Radiance * float3(1, 1, 1), 1);
+    return float4(SkyColor + SunFactor * DirectionalLight.Radiance * DirectionalLight.Color, 1);
 
 }
