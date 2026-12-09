@@ -8,7 +8,7 @@ class UTexture;
 // 텍스처 슬롯을 명확하게 구분하기 위한 Enum (선택 사항이지만 권장)
 enum class EMaterialTextureSlot : uint8
 {
-	Diffuse = 0,
+	Albedo = 0,
 	Normal,
 	//Specular,
 	//Emissive,
@@ -66,7 +66,7 @@ protected:
 	TArray<FShaderMacro> ShaderMacro;
 
 	FMaterialInfo MaterialInfo;
-	// MaterialInfo 이름 기반으로 찾은 (Textures[0] = Diffuse, Textures[1] = Normal)
+	// MaterialInfo 이름 기반으로 찾은 (Textures[0] = Albedo, Textures[1] = Normal)
 	TArray<UTexture*> ResolvedTextures;
 };
 

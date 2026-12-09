@@ -66,7 +66,7 @@ public:
 	/**
 	 * @brief 이미지 특성에 따라 권장 압축 포맷 반환
 	 * @param bHasAlpha 이미지에 알파 채널이 있는지 여부
-	 * @param bSRGB sRGB 포맷 사용 여부 (Diffuse=true, Normal=false)
+	 * @param bSRGB sRGB 포맷 사용 여부 (Albedo=true, Normal=false)
 	 * @return 최적의 DXGI 포맷
 	 */
 	static DXGI_FORMAT GetRecommendedFormat(bool bHasAlpha, bool bSRGB = true);

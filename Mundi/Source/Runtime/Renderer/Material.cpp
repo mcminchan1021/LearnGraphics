@@ -25,7 +25,7 @@ void UMaterial::Load(const FString& InFilePath, ID3D11Device* InDevice)
 
 		Shader = UResourceManager::GetInstance().Load<UShader>(shaderName);
 		UResourceManager::GetInstance().Load<UTexture>(InFilePath);
-		MaterialInfo.DiffuseTextureFileName = InFilePath;
+		MaterialInfo.AlbedoTextureFileName = InFilePath;
 	} // hlsl 의 경우 
 	else if (InFilePath.find(".hlsl") != std::string::npos)
 	{
@@ -97,8 +97,8 @@ bool UMaterial::HasTexture(EMaterialTextureSlot Slot) const
 {
 	switch (Slot)
 	{
-	case EMaterialTextureSlot::Diffuse:
-		return !MaterialInfo.DiffuseTextureFileName.empty();
+	case EMaterialTextureSlot::Albedo:
+		return !MaterialInfo.AlbedoTextureFileName.empty();
 	case EMaterialTextureSlot::Normal:
 		return !MaterialInfo.NormalTextureFileName.empty();
 	default:
@@ -118,10 +118,10 @@ void UMaterial::ResolveTextures()
 	}
 
 	// 각 슬롯에 해당하는 텍스처 경로로 UTexture* 찾아서 배열에 저장
-	if (!MaterialInfo.DiffuseTextureFileName.empty())
-		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Diffuse)] = RM.Load<UTexture>(MaterialInfo.DiffuseTextureFileName, true);
+	if (!MaterialInfo.AlbedoTextureFileName.empty())
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Albedo)] = RM.Load<UTexture>(MaterialInfo.AlbedoTextureFileName, true);
 	else
-		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Diffuse)] = nullptr; // 또는 기본 텍스처
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Albedo)] = nullptr; // 또는 기본 텍스처
 
 	if (!MaterialInfo.NormalTextureFileName.empty())
 		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Normal)] = RM.Load<UTexture>(MaterialInfo.NormalTextureFileName, false);
@@ -363,11 +363,7 @@ const FMaterialInfo& UMaterialInstanceDynamic::GetMaterialInfo() const
 		//    (리플렉션이 없으므로 하드코딩으로 처리)
 		for (const auto& Pair : OverriddenScalarParameters)
 		{
-			if (Pair.first == "SpecularExponent")
-			{
-				CachedMaterialInfo.SpecularExponent = Pair.second;
-			}
-			else if (Pair.first == "OpticalDensity")
+			if (Pair.first == "OpticalDensity")
 			{
 				CachedMaterialInfo.OpticalDensity = Pair.second;
 			}
@@ -379,11 +375,6 @@ const FMaterialInfo& UMaterialInstanceDynamic::GetMaterialInfo() const
 			{
 				CachedMaterialInfo.BumpMultiplier = Pair.second;
 			}
-			else if (Pair.first == "IlluminationModel")
-			{
-				// IlluminationModel은 int32 이므로 float에서 캐스팅
-				CachedMaterialInfo.IlluminationModel = static_cast<int32>(Pair.second);
-			}
 		}
 
 		// 3. 이 인스턴스에 덮어쓴 벡터 파라미터로 캐시를 수정합니다.
@@ -393,17 +384,9 @@ const FMaterialInfo& UMaterialInstanceDynamic::GetMaterialInfo() const
 			// FMaterialInfo의 FVector (RGB)로 변환
 			const FVector ColorVec = FVector(Pair.second.R, Pair.second.G, Pair.second.B);
 
-			if (Pair.first == "DiffuseColor")
+			if (Pair.first == "AlbedoColor")
 			{
-				CachedMaterialInfo.DiffuseColor = ColorVec;
-			}
-			else if (Pair.first == "AmbientColor")
-			{
-				CachedMaterialInfo.AmbientColor = ColorVec;
-			}
-			else if (Pair.first == "SpecularColor")
-			{
-				CachedMaterialInfo.SpecularColor = ColorVec;
+				CachedMaterialInfo.Albedo = FVector4(ColorVec.X, ColorVec.Y, ColorVec.Z, 1.0f);
 			}
 			else if (Pair.first == "EmissiveColor")
 			{
@@ -428,8 +411,8 @@ const FMaterialInfo& UMaterialInstanceDynamic::GetMaterialInfo() const
 
 			switch (Pair.first)
 			{
-			case EMaterialTextureSlot::Diffuse:
-				CachedMaterialInfo.DiffuseTextureFileName = TexturePath;
+			case EMaterialTextureSlot::Albedo:
+				CachedMaterialInfo.AlbedoTextureFileName = TexturePath;
 				break;
 			case EMaterialTextureSlot::Normal:
 				CachedMaterialInfo.NormalTextureFileName = TexturePath;

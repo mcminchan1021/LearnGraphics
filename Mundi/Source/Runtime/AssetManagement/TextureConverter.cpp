@@ -229,7 +229,7 @@ DXGI_FORMAT FTextureConverter::GetRecommendedFormat(bool bHasAlpha, bool bSRGB)
 	// BC1 (DXT1): 불투명 텍스처용 - 가장 빠른 압축, 작은 크기
 	// BC7: 사용 가능하지만 매우 느림 (BC3보다 10~20배)
 
-	// sRGB 포맷: Diffuse/Albedo 텍스처용 (감마 보정)
+	// sRGB 포맷: Albedo/Albedo 텍스처용 (감마 보정)
 	// Linear 포맷: Normal/Data 텍스처용 (데이터 그대로)
 
 	if (bSRGB)

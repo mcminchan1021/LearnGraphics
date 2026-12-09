@@ -82,32 +82,25 @@ struct FXAABufferType // b2
 // b0 in PS
 struct FMaterialInPs
 {
-    FVector DiffuseColor; // Kd
-    float OpticalDensity; // Ni
-
-    FVector AmbientColor; // Ka
-    float Transparency; // Tr Or d
-
-    FVector SpecularColor; // Ks
-    float SpecularExponent; // Ns
+    FVector4 Albedo; 
 
     FVector EmissiveColor; // Ke
-    uint32 IlluminationModel; // illum. Default illumination model to Phong for non-Pbr materials
+    float Roughness;
 
     FVector TransmissionFilter; // Tf
-    float dummy; // 4 bytes padding
+    float Transparency; // Tr Or d
+
+    float Metalic;
+    FVector Dummy;
+
     FMaterialInPs() = default;
     FMaterialInPs(const FMaterialInfo& MaterialInfo)
-        :DiffuseColor(MaterialInfo.DiffuseColor),
-        OpticalDensity(MaterialInfo.OpticalDensity),
-        AmbientColor(MaterialInfo.AmbientColor),
+        :Albedo(MaterialInfo.Albedo),
+        Metalic(MaterialInfo.Metalic),
+        Roughness(MaterialInfo.Roughness),
         Transparency(MaterialInfo.Transparency),
-        SpecularColor(MaterialInfo.SpecularColor),
-        SpecularExponent(MaterialInfo.SpecularExponent),
         EmissiveColor(MaterialInfo.EmissiveColor),
-        IlluminationModel(MaterialInfo.IlluminationModel),
-        TransmissionFilter(MaterialInfo.TransmissionFilter),
-        dummy(0)
+        TransmissionFilter(MaterialInfo.TransmissionFilter)
     { 
 
     }
@@ -118,7 +111,7 @@ struct FPixelConstBufferType
 {
     FMaterialInPs Material;
     uint32 bHasMaterial;
-    uint32 bHasDiffuseTexture;
+    uint32 bHasAlbedoTexture;
     uint32 bHasNormalTexture;
 	float Padding; // 16바이트 정렬을 위한 패딩
 };

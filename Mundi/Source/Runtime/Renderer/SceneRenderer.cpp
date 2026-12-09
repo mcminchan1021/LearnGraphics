@@ -792,7 +792,7 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 		// 모든 픽셀 리소스를 다시 바인딩해야 합니다.
 		if (Batch.Material != CurrentMaterial || Batch.InstanceShaderResourceView != CurrentInstanceSRV)
 		{
-			ID3D11ShaderResourceView* DiffuseTextureSRV = nullptr; // t0
+			ID3D11ShaderResourceView* AlbedoTextureSRV = nullptr; // t0
 			ID3D11ShaderResourceView* NormalTextureSRV = nullptr;  // t1
 			FPixelConstBufferType PixelConst{};
 
@@ -806,27 +806,27 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 				FMaterialInfo DefaultMaterialInfo;
 				PixelConst.Material = DefaultMaterialInfo;
 				PixelConst.bHasMaterial = false;
-				PixelConst.bHasDiffuseTexture = false;
+				PixelConst.bHasAlbedoTexture = false;
 				PixelConst.bHasNormalTexture = false;
 			}
 
 			// 1순위: 인스턴스 텍스처 (빌보드)
 			if (Batch.InstanceShaderResourceView)
 			{
-				DiffuseTextureSRV = Batch.InstanceShaderResourceView;
-				PixelConst.bHasDiffuseTexture = true;
+				AlbedoTextureSRV = Batch.InstanceShaderResourceView;
+				PixelConst.bHasAlbedoTexture = true;
 				PixelConst.bHasNormalTexture = false;
 			}
 			// 2순위: 머티리얼 텍스처 (스태틱 메시)
 			else if (Batch.Material)
 			{
 				const FMaterialInfo& MaterialInfo = Batch.Material->GetMaterialInfo();
-				if (!MaterialInfo.DiffuseTextureFileName.empty())
+				if (!MaterialInfo.AlbedoTextureFileName.empty())
 				{
-					if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Diffuse))
+					if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Albedo))
 					{
-						DiffuseTextureSRV = TextureData->GetShaderResourceView();
-						PixelConst.bHasDiffuseTexture = (DiffuseTextureSRV != nullptr);
+						AlbedoTextureSRV = TextureData->GetShaderResourceView();
+						PixelConst.bHasAlbedoTexture = (AlbedoTextureSRV != nullptr);
 					}
 				}
 				if (!MaterialInfo.NormalTextureFileName.empty())
@@ -842,7 +842,7 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 				}
 			}			// --- RHI 상태 업데이트 ---
 			// 1. 텍스처(SRV) 바인딩
-			ID3D11ShaderResourceView* Srvs[2] = { DiffuseTextureSRV, NormalTextureSRV };
+			ID3D11ShaderResourceView* Srvs[2] = { AlbedoTextureSRV, NormalTextureSRV };
 			RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 2, Srvs);
 
 			// 2. 샘플러 바인딩

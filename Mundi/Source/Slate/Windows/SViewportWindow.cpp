@@ -1137,7 +1137,7 @@ void SViewportWindow::RenderViewModeDropdownMenu()
 			}
 			if (ImGui::IsItemHovered())
 			{
-				ImGui::SetTooltip("Diffuse만 계산하는 간단한 셰이딩\n스페큘러 하이라이트 없음");
+				ImGui::SetTooltip("Albedo만 계산하는 간단한 셰이딩\n스페큘러 하이라이트 없음");
 			}
 
 			ImGui::EndMenu();

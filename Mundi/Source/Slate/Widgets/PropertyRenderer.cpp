@@ -664,7 +664,7 @@ bool UPropertyRenderer::RenderSingleMaterialSlot(const char* Label, UMaterialInt
 			const char* SlotName = "Unknown Slot";
 			switch (Slot)
 			{
-			case EMaterialTextureSlot::Diffuse: SlotName = "Diffuse Texture"; break;
+			case EMaterialTextureSlot::Albedo: SlotName = "Albedo Texture"; break;
 			case EMaterialTextureSlot::Normal: SlotName = "Normal Texture"; break;
 			}
 			FString TextureLabel = FString(SlotName) + "##" + Label;
@@ -692,39 +692,15 @@ bool UPropertyRenderer::RenderSingleMaterialSlot(const char* Label, UMaterialInt
 		// --- Colors (FVector -> ImGui::ColorEdit3) ---
 		FLinearColor TempColor; // ImGui 위젯에 바인딩할 임시 변수
 
-		// DiffuseColor
-		TempColor = FLinearColor(Info.DiffuseColor); // FVector에서 FLinearColor로 변환 (생성자 가정)
-		FString DiffuseLabel = "Diffuse Color##" + FString(Label);
-		if (ImGui::ColorEdit3(DiffuseLabel.c_str(), &TempColor.R))
+		// AlbedoColor
+		TempColor = FLinearColor(Info.Albedo); // FVector에서 FLinearColor로 변환 (생성자 가정)
+		FString AlbedoLabel = "Albedo Color##" + FString(Label);
+		if (ImGui::ColorEdit3(AlbedoLabel.c_str(), &TempColor.R))
 		{
 			if (UMaterialInstanceDynamic* MID = EnsureMID())
 			{
 				// MID의 Setter는 FLinearColor를 받는다고 가정
-				MID->SetVectorParameterValue("DiffuseColor", TempColor);
-				bElementChanged = true;
-			}
-		}
-
-		// AmbientColor
-		TempColor = FLinearColor(Info.AmbientColor);
-		FString AmbientLabel = "Ambient Color##" + FString(Label);
-		if (ImGui::ColorEdit3(AmbientLabel.c_str(), &TempColor.R))
-		{
-			if (UMaterialInstanceDynamic* MID = EnsureMID())
-			{
-				MID->SetVectorParameterValue("AmbientColor", TempColor);
-				bElementChanged = true;
-			}
-		}
-
-		// SpecularColor
-		TempColor = FLinearColor(Info.SpecularColor);
-		FString SpecularLabel = "Specular Color##" + FString(Label);
-		if (ImGui::ColorEdit3(SpecularLabel.c_str(), &TempColor.R))
-		{
-			if (UMaterialInstanceDynamic* MID = EnsureMID())
-			{
-				MID->SetVectorParameterValue("SpecularColor", TempColor);
+				MID->SetVectorParameterValue("AlbedoColor", TempColor);
 				bElementChanged = true;
 			}
 		}
@@ -755,18 +731,6 @@ bool UPropertyRenderer::RenderSingleMaterialSlot(const char* Label, UMaterialInt
 
 		// --- Floats (float -> ImGui::DragFloat) ---
 		float TempFloat; // ImGui 위젯에 바인딩할 임시 변수
-
-		// SpecularExponent (Shininess)
-		TempFloat = Info.SpecularExponent;
-		FString SpecExpLabel = "Specular Exponent##" + FString(Label);
-		if (ImGui::DragFloat(SpecExpLabel.c_str(), &TempFloat, 1.0f, 0.0f, 1024.0f))
-		{
-			if (UMaterialInstanceDynamic* MID = EnsureMID())
-			{
-				MID->SetScalarParameterValue("SpecularExponent", TempFloat);
-				bElementChanged = true;
-			}
-		}
 
 		// Transparency (d or Tr)
 		TempFloat = Info.Transparency;
@@ -800,19 +764,6 @@ bool UPropertyRenderer::RenderSingleMaterialSlot(const char* Label, UMaterialInt
 			if (UMaterialInstanceDynamic* MID = EnsureMID())
 			{
 				MID->SetScalarParameterValue("BumpMultiplier", TempFloat);
-				bElementChanged = true;
-			}
-		}
-
-		// --- Ints (IlluminationModel) ---
-		int TempInt = Info.IlluminationModel;
-		FString IllumModelLabel = "Illum Model##" + FString(Label);
-		if (ImGui::DragInt(IllumModelLabel.c_str(), &TempInt, 1, 0, 10)) // 0-10은 OBJ 표준 범위
-		{
-			if (UMaterialInstanceDynamic* MID = EnsureMID())
-			{
-				// SetScalarParameterValue를 사용하여 int를 float로 캐스팅하여 저장
-				MID->SetScalarParameterValue("IlluminationModel", (float)TempInt);
 				bElementChanged = true;
 			}
 		}

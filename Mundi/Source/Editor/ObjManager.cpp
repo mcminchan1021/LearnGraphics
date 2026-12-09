@@ -407,23 +407,14 @@ FStaticMesh* FObjManager::LoadObjStaticMeshAsset(const FString& PathFileName)
 	for (auto& MaterialInfo : MaterialInfos)
 	{
 		// 람다 함수 대신 PathUtils 유틸리티 함수를 직접 호출
-		MaterialInfo.DiffuseTextureFileName =
-			ResolveAssetRelativePath(MaterialInfo.DiffuseTextureFileName, ObjBaseDir);
+		MaterialInfo.AlbedoTextureFileName =
+			ResolveAssetRelativePath(MaterialInfo.AlbedoTextureFileName, ObjBaseDir);
 
 		MaterialInfo.NormalTextureFileName =
 			ResolveAssetRelativePath(MaterialInfo.NormalTextureFileName, ObjBaseDir);
 
 		MaterialInfo.TransparencyTextureFileName =
 			ResolveAssetRelativePath(MaterialInfo.TransparencyTextureFileName, ObjBaseDir);
-
-		MaterialInfo.AmbientTextureFileName =
-			ResolveAssetRelativePath(MaterialInfo.AmbientTextureFileName, ObjBaseDir);
-
-		MaterialInfo.SpecularTextureFileName =
-			ResolveAssetRelativePath(MaterialInfo.SpecularTextureFileName, ObjBaseDir);
-
-		MaterialInfo.SpecularExponentTextureFileName =
-			ResolveAssetRelativePath(MaterialInfo.SpecularExponentTextureFileName, ObjBaseDir);
 
 		MaterialInfo.EmissiveTextureFileName =
 			ResolveAssetRelativePath(MaterialInfo.EmissiveTextureFileName, ObjBaseDir);
@@ -722,42 +713,23 @@ bool FObjImporter::LoadObjModel(const FString& InFileName, FObjInfo* const OutOb
 		else if (MatCount > 0)
 		{
 			// (Kd, Ka 등 다른 속성 파싱은 변경 없음)
-			if (line.rfind("Kd ", 0) == 0) { std::stringstream wss(line.substr(3)); float vx, vy, vz; wss >> vx >> vy >> vz; OutMaterialInfos[MatCount - 1].DiffuseColor = FVector(vx, vy, vz); }
-			else if (line.rfind("Ka ", 0) == 0) { std::stringstream wss(line.substr(3)); float vx, vy, vz; wss >> vx >> vy >> vz; OutMaterialInfos[MatCount - 1].AmbientColor = FVector(vx, vy, vz); }
+			if (line.rfind("Kd ", 0) == 0) { std::stringstream wss(line.substr(3)); float vx, vy, vz; wss >> vx >> vy >> vz; OutMaterialInfos[MatCount - 1].Albedo = FVector4(vx, vy, vz, 1.0f); }
 			else if (line.rfind("Ke ", 0) == 0) { std::stringstream wss(line.substr(3)); float vx, vy, vz; wss >> vx >> vy >> vz; OutMaterialInfos[MatCount - 1].EmissiveColor = FVector(vx, vy, vz); }
-			else if (line.rfind("Ks ", 0) == 0) { std::stringstream wss(line.substr(3)); float vx, vy, vz; wss >> vx >> vy >> vz; OutMaterialInfos[MatCount - 1].SpecularColor = FVector(vx, vy, vz); }
 			else if (line.rfind("Tf ", 0) == 0) { std::stringstream wss(line.substr(3)); float vx, vy, vz; wss >> vx >> vy >> vz; OutMaterialInfos[MatCount - 1].TransmissionFilter = FVector(vx, vy, vz); }
 			else if (line.rfind("Tr ", 0) == 0) { std::stringstream wss(line.substr(3)); float value; wss >> value; OutMaterialInfos[MatCount - 1].Transparency = value; }
 			else if (line.rfind("d ", 0) == 0) { std::stringstream wss(line.substr(2)); float value; wss >> value; OutMaterialInfos[MatCount - 1].Transparency = 1.0f - value; }
 			else if (line.rfind("Ni ", 0) == 0) { std::stringstream wss(line.substr(3)); float value; wss >> value; OutMaterialInfos[MatCount - 1].OpticalDensity = value; }
-			else if (line.rfind("Ns ", 0) == 0) { std::stringstream wss(line.substr(3)); float value; wss >> value; OutMaterialInfos[MatCount - 1].SpecularExponent = value; }
-			else if (line.rfind("illum ", 0) == 0) { std::stringstream wss(line.substr(6)); float value; wss >> value; OutMaterialInfos[MatCount - 1].IlluminationModel = static_cast<int32>(value); }
 
 			// --- 텍스처 맵 파싱 로직 ---
 			else if (line.rfind("map_Kd ", 0) == 0)
 			{
 				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
-				OutMaterialInfos[MatCount - 1].DiffuseTextureFileName = TempTexturePath;
+				OutMaterialInfos[MatCount - 1].AlbedoTextureFileName = TempTexturePath;
 			}
 			else if (line.rfind("map_d ", 0) == 0)
 			{
 				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
 				OutMaterialInfos[MatCount - 1].TransparencyTextureFileName = TempTexturePath;
-			}
-			else if (line.rfind("map_Ka ", 0) == 0)
-			{
-				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
-				OutMaterialInfos[MatCount - 1].AmbientTextureFileName = TempTexturePath;
-			}
-			else if (line.rfind("map_Ks ", 0) == 0)
-			{
-				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
-				OutMaterialInfos[MatCount - 1].SpecularTextureFileName = TempTexturePath;
-			}
-			else if (line.rfind("map_Ns ", 0) == 0)
-			{
-				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
-				OutMaterialInfos[MatCount - 1].SpecularExponentTextureFileName = TempTexturePath;
 			}
 			else if (line.rfind("map_Ke ", 0) == 0)
 			{

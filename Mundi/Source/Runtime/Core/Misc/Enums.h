@@ -8,63 +8,53 @@
 
 struct FMaterialInfo
 {
-    int32 IlluminationModel = 2;  // illum. Default illumination model to Phong for non-Pbr materials
-
-    FVector DiffuseColor = FVector(0.8f, 0.8f, 0.8f);   // Kd - 표준: 0.8
-    FVector AmbientColor = FVector(0.2f, 0.2f, 0.2f);   // Ka - 표준: 0.2
-    FVector SpecularColor = FVector::One();             // Ks - 표준: 1.0 (유지)
+    FVector4 Albedo = FVector4(1.0f, 1.0f, 1.0f, 1.0f); 
+    float Roughness = 1.0f;
+    float Metalic = 1.0f;
     FVector EmissiveColor = FVector::Zero();            // Ke - 표준: 0.0 (중요!)
 
-    FString DiffuseTextureFileName;
+    FString AlbedoTextureFileName;
     FString NormalTextureFileName;
-    FString AmbientTextureFileName;
-    FString SpecularTextureFileName;
+    FString RoughnessTextureFileName;
+    FString MetalicTextureFileName;
     FString EmissiveTextureFileName;
     FString TransparencyTextureFileName;
-    FString SpecularExponentTextureFileName;
 
     FVector TransmissionFilter = FVector::One(); // Tf
 
     float OpticalDensity = -1.0f; // Ni
-    float Transparency = -1.0f; // Tr Or d
-    float SpecularExponent = -1.0f; // Ns
+    float Transparency = -1.0f; // Tr Or 
     float BumpMultiplier = 1.0f; // map_Bump -bm
 
     FString MaterialName;
 
     friend FArchive& operator<<(FArchive& Ar, FMaterialInfo& Info)
     {
-        Ar << Info.IlluminationModel;
-        Ar << Info.DiffuseColor;
-        Ar << Info.AmbientColor;
-        Ar << Info.SpecularColor;
+        Ar << Info.Albedo;
         Ar << Info.EmissiveColor;
 
         if (Ar.IsSaving())
         {
-            Serialization::WriteString(Ar, Info.DiffuseTextureFileName);
+            Serialization::WriteString(Ar, Info.AlbedoTextureFileName);
             Serialization::WriteString(Ar, Info.NormalTextureFileName);
-            Serialization::WriteString(Ar, Info.AmbientTextureFileName);
-            Serialization::WriteString(Ar, Info.SpecularTextureFileName);
+            Serialization::WriteString(Ar, Info.MetalicTextureFileName);
+            Serialization::WriteString(Ar, Info.RoughnessTextureFileName);
             Serialization::WriteString(Ar, Info.EmissiveTextureFileName);
             Serialization::WriteString(Ar, Info.TransparencyTextureFileName);
-            Serialization::WriteString(Ar, Info.SpecularExponentTextureFileName);
         }
         else if (Ar.IsLoading())
         {
-            Serialization::ReadString(Ar, Info.DiffuseTextureFileName);
+            Serialization::ReadString(Ar, Info.AlbedoTextureFileName);
             Serialization::ReadString(Ar, Info.NormalTextureFileName);
-            Serialization::ReadString(Ar, Info.AmbientTextureFileName);
-            Serialization::ReadString(Ar, Info.SpecularTextureFileName);
+            Serialization::ReadString(Ar, Info.MetalicTextureFileName);
+            Serialization::ReadString(Ar, Info.RoughnessTextureFileName);
             Serialization::ReadString(Ar, Info.EmissiveTextureFileName);
             Serialization::ReadString(Ar, Info.TransparencyTextureFileName);
-            Serialization::ReadString(Ar, Info.SpecularExponentTextureFileName);
         }
 
         Ar << Info.TransmissionFilter;
         Ar << Info.OpticalDensity;
         Ar << Info.Transparency;
-        Ar << Info.SpecularExponent;
 
         if (Ar.IsSaving())
             Serialization::WriteString(Ar, Info.MaterialName);
@@ -370,7 +360,7 @@ enum class EViewModeIndex : uint32
 
     VMI_Lit,                // 기본 Phong 조명 모드
     VMI_Lit_Gouraud,        // [Shader override] Gouraud 조명 (Per-Vertex)
-    VMI_Lit_Lambert,        // [Shader override] Lambert 조명 (Per-Pixel Diffuse)
+    VMI_Lit_Lambert,        // [Shader override] Lambert 조명 (Per-Pixel Albedo)
     VMI_Lit_Phong,          // [Shader override] Phong 조명 (Per-Pixel Full)
     VMI_Unlit,              // 조명 없음
     VMI_WorldNormal,        // World Normal 시각화

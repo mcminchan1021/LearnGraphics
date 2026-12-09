@@ -491,22 +491,16 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 		FbxSurfacePhong* SurfacePhong = (FbxSurfacePhong*)Material;
 
 		Double3Prop = SurfacePhong->Diffuse;
-		MaterialInfo.DiffuseColor = FVector(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2]);
-
-		Double3Prop = SurfacePhong->Ambient;
-		MaterialInfo.AmbientColor = FVector(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2]);
+		MaterialInfo.Albedo = FVector4(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2], 1.0f);
 
 		// SurfacePhong->Reflection : 환경 반사, 퐁 모델에선 필요없음
 		Double3Prop = SurfacePhong->Specular;
 		DoubleProp = SurfacePhong->SpecularFactor;
-		MaterialInfo.SpecularColor = FVector(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2]) * DoubleProp.Get();
 
 		// HDR 안 써서 의미 없음
 	/*	Double3Prop = SurfacePhong->Emissive;
 		MaterialInfo.EmissiveColor = FVector(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2]);*/
 
-		DoubleProp = SurfacePhong->Shininess;
-		MaterialInfo.SpecularExponent = DoubleProp.Get();
 
 		DoubleProp = SurfacePhong->TransparencyFactor;
 		MaterialInfo.Transparency = DoubleProp.Get();
@@ -515,16 +509,11 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	FbxProperty Property;
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sDiffuse);
-	MaterialInfo.DiffuseTextureFileName =   GetTexturePath(Property);
+	MaterialInfo.AlbedoTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sNormalMap);
 	MaterialInfo.NormalTextureFileName =   GetTexturePath(Property);
 
-	Property = Material->FindProperty(FbxSurfaceMaterial::sAmbient);
-	MaterialInfo.AmbientTextureFileName =   GetTexturePath(Property);
-
-	Property = Material->FindProperty(FbxSurfaceMaterial::sSpecular);
-	MaterialInfo.SpecularTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sEmissive);
 	MaterialInfo.EmissiveTextureFileName =   GetTexturePath(Property);
@@ -532,8 +521,6 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	Property = Material->FindProperty(FbxSurfaceMaterial::sTransparencyFactor);
 	MaterialInfo.TransparencyTextureFileName =   GetTexturePath(Property);
 
-	Property = Material->FindProperty(FbxSurfaceMaterial::sShininess);
-	MaterialInfo.SpecularExponentTextureFileName =   GetTexturePath(Property);
 
 	MaterialInfos.Add(MaterialInfo);
 
