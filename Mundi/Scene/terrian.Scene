@@ -1,12 +1,12 @@
 {
   "Actors" : {
-    "646" : {
+    "652" : {
       "Name" : "Directional Light Actor",
       "OwnedComponents" : [{
           "AngularRadius" : 0.999900,
-          "Id" : 648,
-          "Intensity" : 80.000000,
-          "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+          "Id" : 654,
+          "Intensity" : 100.000000,
+          "LightColor" : [0.039216, 0.039216, 0.039216, 1.000000],
           "ParentId" : 0,
           "RelativeLocation" : [0.000000, 0.000000, 0.000000],
           "RelativeRotationEuler" : [-72.086517, 26.906605, -176.701981],
@@ -18,13 +18,13 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 648,
+      "RootComponentId" : 654,
       "Type" : "ADirectionalLightActor"
     },
-    "649" : {
+    "655" : {
       "Name" : "Ambient Light Actor",
       "OwnedComponents" : [{
-          "Id" : 651,
+          "Id" : 657,
           "Intensity" : 0.100000,
           "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
           "ParentId" : 0,
@@ -38,13 +38,13 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 651,
+      "RootComponentId" : 657,
       "Type" : "AAmbientLightActor"
     },
-    "652" : {
+    "658" : {
       "Name" : "스태틱 메시_0",
       "OwnedComponents" : [{
-          "Id" : 654,
+          "Id" : 660,
           "MaterialSlots" : [{
               "AssetPath" : "Material.001",
               "Type" : "UMaterial"
@@ -60,19 +60,42 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 654,
+      "RootComponentId" : 660,
       "Type" : "AStaticMeshActor"
     },
-    "660" : {
+    "666" : {
       "Name" : "스태틱 메시_0",
       "OwnedComponents" : [{
-          "Id" : 662,
+          "Id" : 668,
           "MaterialSlots" : [{
-              "AssetPath" : "Dark",
-              "Type" : "UMaterial"
+              "Overrides" : {
+                "Scalars" : {
+
+                },
+                "Textures" : {
+
+                },
+                "Vectors" : {
+                  "AlbedoColor" : [0.015686, 0.015686, 0.015686, 1.000000]
+                }
+              },
+              "ParentPath" : "Dark",
+              "Type" : "UMaterialInstanceDynamic"
             }, {
-              "AssetPath" : "Unity_Material",
-              "Type" : "UMaterial"
+              "Overrides" : {
+                "Scalars" : {
+                  "Metalic" : 0.670000,
+                  "Roughness" : 0.600000
+                },
+                "Textures" : {
+
+                },
+                "Vectors" : {
+
+                }
+              },
+              "ParentPath" : "Unity_Material",
+              "Type" : "UMaterialInstanceDynamic"
             }],
           "ParentId" : 0,
           "RelativeLocation" : [-1156.244141, -647.098083, 38.056744],
@@ -85,17 +108,17 @@
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 662,
+      "RootComponentId" : 668,
       "Type" : "AStaticMeshActor"
     }
   },
-  "NextUUID" : 670,
+  "NextUUID" : 679,
   "PerspectiveCamera" : {
     "FOV" : [60.000000],
     "FarClip" : [3909.000000],
-    "Location" : [-1164.959473, -648.202942, 39.477543],
+    "Location" : [-1153.498535, -652.186157, 39.041023],
     "NearClip" : [0.100000],
-    "Rotation" : [0.000000, -8.000002, 15.099027]
+    "Rotation" : [0.000000, 1.200002, 114.699066]
   },
   "Version" : 1
 }

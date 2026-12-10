@@ -826,7 +826,13 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 					if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Albedo))
 					{
 						AlbedoTextureSRV = TextureData->GetShaderResourceView();
-						PixelConst.bHasAlbedoTexture = (AlbedoTextureSRV != nullptr);
+					}
+				}
+				else
+				{
+					if (UTexture* TextureData = UResourceManager::GetInstance().Load<UTexture>(GDataDir + "/Textures/White.png"))
+					{
+						AlbedoTextureSRV = TextureData->GetShaderResourceView();
 					}
 				}
 				if (!MaterialInfo.NormalTextureFileName.empty())
@@ -834,10 +840,13 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 					if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Normal))
 					{
 						NormalTextureSRV = TextureData->GetShaderResourceView();
-						D3D11_SHADER_RESOURCE_VIEW_DESC SRVDesc;
-						NormalTextureSRV->GetDesc(&SRVDesc);
-
-						PixelConst.bHasNormalTexture = (NormalTextureSRV != nullptr);
+					}
+				}
+				else
+				{
+					if (UTexture* TextureData = UResourceManager::GetInstance().Load<UTexture>(GDataDir + "/Textures/NormalDefault.png"))
+					{
+						NormalTextureSRV = TextureData->GetShaderResourceView();
 					}
 				}
 			}			// --- RHI 상태 업데이트 ---

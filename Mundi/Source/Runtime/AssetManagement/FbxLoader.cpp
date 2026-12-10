@@ -493,10 +493,11 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 		Double3Prop = SurfacePhong->Diffuse;
 		MaterialInfo.Albedo = FVector4(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2], 1.0f);
 
-		// SurfacePhong->Reflection : 환경 반사, 퐁 모델에선 필요없음
-		Double3Prop = SurfacePhong->Specular;
-		DoubleProp = SurfacePhong->SpecularFactor;
+		DoubleProp = SurfacePhong->ReflectionFactor;
+		MaterialInfo.Metalic = DoubleProp.Get();
 
+		DoubleProp = SurfacePhong->Shininess;
+		MaterialInfo.Roughness = 1.0f - sqrt(DoubleProp.Get())/10.0f;
 		// HDR 안 써서 의미 없음
 	/*	Double3Prop = SurfacePhong->Emissive;
 		MaterialInfo.EmissiveColor = FVector(Double3Prop.Get()[0], Double3Prop.Get()[1], Double3Prop.Get()[2]);*/
@@ -514,6 +515,11 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	Property = Material->FindProperty(FbxSurfaceMaterial::sNormalMap);
 	MaterialInfo.NormalTextureFileName =   GetTexturePath(Property);
 
+	Property = Material->FindProperty(FbxSurfaceMaterial::sReflectionFactor);
+	MaterialInfo.MetalicTextureFileName = GetTexturePath(Property);
+
+	Property = Material->FindProperty(FbxSurfaceMaterial::sShininess);
+	MaterialInfo.RoughnessTextureFileName = GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sEmissive);
 	MaterialInfo.EmissiveTextureFileName =   GetTexturePath(Property);

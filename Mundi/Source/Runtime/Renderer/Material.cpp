@@ -367,6 +367,14 @@ const FMaterialInfo& UMaterialInstanceDynamic::GetMaterialInfo() const
 			{
 				CachedMaterialInfo.OpticalDensity = Pair.second;
 			}
+			else if (Pair.first == "Metalic")
+			{
+				CachedMaterialInfo.Metalic = Pair.second;
+			}
+			else if (Pair.first == "Roughness")
+			{
+				CachedMaterialInfo.Roughness = Pair.second;
+			}
 			else if (Pair.first == "Transparency")
 			{
 				CachedMaterialInfo.Transparency = Pair.second;

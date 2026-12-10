@@ -705,6 +705,30 @@ bool UPropertyRenderer::RenderSingleMaterialSlot(const char* Label, UMaterialInt
 			}
 		}
 
+		float TempFloat;
+
+		TempFloat = Info.Metalic;
+		FString MetalicLabel = "Metalic##" + FString(Label);
+		if (ImGui::DragFloat(MetalicLabel.c_str(), &TempFloat, 0.01f, 0.0f, 1.0f))
+		{
+			if (UMaterialInstanceDynamic* MID = EnsureMID())
+			{
+				MID->SetScalarParameterValue("Metalic", TempFloat);
+				bElementChanged = true;
+			}
+		}
+
+		TempFloat = Info.Roughness;
+		FString RoughnessLabel = "Roughness##" + FString(Label);
+		if (ImGui::DragFloat(RoughnessLabel.c_str(), &TempFloat, 0.01f, 0.0f, 1.0f))
+		{
+			if (UMaterialInstanceDynamic* MID = EnsureMID())
+			{
+				MID->SetScalarParameterValue("Roughness", TempFloat);
+				bElementChanged = true;
+			}
+		}
+
 		// EmissiveColor
 		TempColor = FLinearColor(Info.EmissiveColor);
 		FString EmissiveLabel = "Emissive Color##" + FString(Label);
@@ -729,8 +753,7 @@ bool UPropertyRenderer::RenderSingleMaterialSlot(const char* Label, UMaterialInt
 			}
 		}
 
-		// --- Floats (float -> ImGui::DragFloat) ---
-		float TempFloat; // ImGui 위젯에 바인딩할 임시 변수
+
 
 		// Transparency (d or Tr)
 		TempFloat = Info.Transparency;

@@ -115,25 +115,24 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     
     float2 uv = Input.TexCoord;
 
-    // 텍스처 샘플링
+    // 알베도 텍스처 없으면 흰색 바인딩 하면 됨
     float4 Albedo = AlbedoTexture.Sample(AlbedoTextureSampler, uv) * Material.Albedo;
 
     float3 Normal = normalize(Input.Normal);
-    if(bHasNormalTexture)
-    {
-        Normal = NormalTexture.Sample(NormalTextureSampler, uv).xyz;
-        Normal = Normal * 2.0f - 1.0f;
-        Normal.y = -Normal.y;
-  
-        row_major float3x3 TBN;
-        float3 BiTangent = Input.Tangent.w * cross(Input.Normal, Input.Tangent.xyz);
-        TBN._m00_m01_m02 = Input.Tangent.xyz;
-        TBN._m10_m11_m12 = BiTangent;
-        TBN._m20_m21_m22 = Input.Normal;
 
-        Normal = normalize(mul(Normal, TBN));
+    // 0.5, 0.5, 1.0 기본 바인딩하면 됨. 그럼 TBN변환 시 정점 노말이 나오고 아니면 정상변환됨.
+    Normal = NormalTexture.Sample(NormalTextureSampler, uv).xyz;
+    Normal = Normal * 2.0f - 1.0f;
+    Normal.y = -Normal.y;
+  
+    row_major float3x3 TBN;
+    float3 BiTangent = Input.Tangent.w * cross(Input.Normal, Input.Tangent.xyz);
+    TBN._m00_m01_m02 = Input.Tangent.xyz;
+    TBN._m10_m11_m12 = BiTangent;
+    TBN._m20_m21_m22 = Input.Normal;
+
+    Normal = normalize(mul(Normal, TBN));
      
-    }
 
     float3 View = normalize(CameraPosition - Input.WorldPos);
 

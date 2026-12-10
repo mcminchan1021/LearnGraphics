@@ -98,7 +98,7 @@ float CalculateExponentFalloff(float distance, float attenuationRadius, float fa
 
 float3 CalculateFresnel(float3 LightDir, float3 Halfway, float3 Albedo, float Metalic)
 {
-    // 원래 파장에 따라 굴절률이 다름. 
+    // 원래 파장에 따라 굴절률이 다름. F0 = pow((1 - IOR) / (1 + IOR), 2)
     // 유전체는 파장에 따른 굴절률 차이가 거의 없고 물체마다도 차이가 거의 없고 결과적으로 반사율 차이도 
     // 거의 없어서 IOR을 1.5로(F0 = 0.04) 통일함.(유전체 IOR빼고 머티리얼 관련은 모든게 다 텍스처임)
     // 금속은 파장마다 굴절률이 극단적으로 달라지고 금속은 diffuse가 0이니까 물체 색상 자체가
