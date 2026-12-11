@@ -131,6 +131,8 @@ float CalculateNDF(float3 Halfway, float3 Normal, float Roughness)
 // 타원 z축 높이비 -> Roughness, diffuse 상수 c -> Albedo, IOR -> Metalic, Albedo
 float3 CalculateRadiance(float3 LightColor, float3 LightDir, float3 Normal, float3 View, float3 Albedo, float Roughness, float Metalic)
 {
+    // Roughness 0되면 nan나옴. 수학적으로 Roughness가 0이면 딱 하나의 벡터만 반사광선으로 받는데 그 광선이 크기가 0인 점과 만날 확률이 0임, 하이라이트 자체가 생기면 안됨.
+    Roughness = max(Roughness, 0.045f);
     float C = dot(LightDir, Normal);
     if (C < 0)
         return float3(0, 0, 0);

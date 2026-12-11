@@ -448,6 +448,9 @@
     <ClCompile Include="Source\Runtime\Renderer\BloomPass.cpp">
       <Filter>Source\Runtime\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="ThirdParty\stb\stb.cpp">
+      <Filter>ThirdParty\stb</Filter>
+    </ClCompile>
   </ItemGroup>
   <!-- ThirdParty/ImGui Files -->
   <!-- Source Files -->
@@ -919,6 +922,12 @@
     <ClInclude Include="Source\Runtime\Renderer\BloomPass.h">
       <Filter>Source\Runtime\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="ThirdParty\stb\stb_image.h">
+      <Filter>ThirdParty\stb</Filter>
+    </ClInclude>
+    <ClInclude Include="ThirdParty\stb\stb_image_write.h">
+      <Filter>ThirdParty\stb</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Source">
@@ -1025,6 +1034,9 @@
     </Filter>
     <Filter Include="Shaders\Pass">
       <UniqueIdentifier>{df6cd81b-8239-40f9-82d7-b6a10bfaeedf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\stb">
+      <UniqueIdentifier>{acf64c59-cee2-49cb-9cf5-011297e9b6f0}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

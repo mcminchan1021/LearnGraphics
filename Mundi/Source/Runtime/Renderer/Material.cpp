@@ -121,12 +121,17 @@ void UMaterial::ResolveTextures()
 	if (!MaterialInfo.AlbedoTextureFileName.empty())
 		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Albedo)] = RM.Load<UTexture>(MaterialInfo.AlbedoTextureFileName, true);
 	else
-		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Albedo)] = nullptr; // 또는 기본 텍스처
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Albedo)] = RM.Load<UTexture>(GDataDir + "/Textures/White.png"); // 또는 기본 텍스처
 
 	if (!MaterialInfo.NormalTextureFileName.empty())
 		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Normal)] = RM.Load<UTexture>(MaterialInfo.NormalTextureFileName, false);
 	else
-		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Normal)] = nullptr; // 또는 기본 노멀 텍스처
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Normal)] = RM.Load<UTexture>(GDataDir + "/Textures/NormalDefault.png"); // 또는 기본 노멀 텍스처
+	if(!MaterialInfo.RoughnessTextureFileName.empty())
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Roughness)] = RM.Load<UTexture>(MaterialInfo.RoughnessTextureFileName, false);
+	else
+		// G 1 B 0으로 교체 필요
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Roughness)] = RM.Load<UTexture>(GDataDir + "/Textures/White.png");
 }
 
 void UMaterial::SetMaterialInfo(const FMaterialInfo& InMaterialInfo)

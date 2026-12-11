@@ -110,10 +110,6 @@ struct FMaterialInPs
 struct FPixelConstBufferType
 {
     FMaterialInPs Material;
-    uint32 bHasMaterial;
-    uint32 bHasAlbedoTexture;
-    uint32 bHasNormalTexture;
-	float Padding; // 16바이트 정렬을 위한 패딩
 };
 
 struct ColorBufferType // b3

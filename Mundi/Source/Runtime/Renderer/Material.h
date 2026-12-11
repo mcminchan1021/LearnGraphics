@@ -10,6 +10,7 @@ enum class EMaterialTextureSlot : uint8
 {
 	Albedo = 0,
 	Normal,
+	Roughness,
 	//Specular,
 	//Emissive,
 	// ... 기타 슬롯 ...

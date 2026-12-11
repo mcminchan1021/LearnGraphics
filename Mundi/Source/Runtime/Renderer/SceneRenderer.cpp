@@ -736,8 +736,8 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 
 
 	// PS 리소스 초기화
-	ID3D11ShaderResourceView* nullSRVs[2] = { nullptr, nullptr };
-	RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 2, nullSRVs);
+	ID3D11ShaderResourceView* nullSRVs[3] = { nullptr, nullptr , nullptr};
+	RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 3, nullSRVs);
 	ID3D11SamplerState* nullSamplers[2] = { nullptr, nullptr };
 	RHIDevice->GetDeviceContext()->PSSetSamplers(0, 2, nullSamplers);
 	FPixelConstBufferType DefaultPixelConst{};
@@ -794,65 +794,45 @@ void FSceneRenderer::DrawMeshBatches(TArray<FMeshBatchElement>& InMeshBatches, b
 		{
 			ID3D11ShaderResourceView* AlbedoTextureSRV = nullptr; // t0
 			ID3D11ShaderResourceView* NormalTextureSRV = nullptr;  // t1
+			ID3D11ShaderResourceView* RoughnessTextureSRV = nullptr;  
 			FPixelConstBufferType PixelConst{};
 
 			if (Batch.Material)
 			{
 				PixelConst.Material = Batch.Material->GetMaterialInfo();
-				PixelConst.bHasMaterial = true;
 			}
 			else
 			{
 				FMaterialInfo DefaultMaterialInfo;
 				PixelConst.Material = DefaultMaterialInfo;
-				PixelConst.bHasMaterial = false;
-				PixelConst.bHasAlbedoTexture = false;
-				PixelConst.bHasNormalTexture = false;
 			}
 
 			// 1순위: 인스턴스 텍스처 (빌보드)
 			if (Batch.InstanceShaderResourceView)
 			{
 				AlbedoTextureSRV = Batch.InstanceShaderResourceView;
-				PixelConst.bHasAlbedoTexture = true;
-				PixelConst.bHasNormalTexture = false;
 			}
 			// 2순위: 머티리얼 텍스처 (스태틱 메시)
 			else if (Batch.Material)
 			{
 				const FMaterialInfo& MaterialInfo = Batch.Material->GetMaterialInfo();
-				if (!MaterialInfo.AlbedoTextureFileName.empty())
+				if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Albedo))
 				{
-					if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Albedo))
-					{
-						AlbedoTextureSRV = TextureData->GetShaderResourceView();
-					}
+					AlbedoTextureSRV = TextureData->GetShaderResourceView();
 				}
-				else
+	
+				if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Normal))
 				{
-					if (UTexture* TextureData = UResourceManager::GetInstance().Load<UTexture>(GDataDir + "/Textures/White.png"))
-					{
-						AlbedoTextureSRV = TextureData->GetShaderResourceView();
-					}
+					NormalTextureSRV = TextureData->GetShaderResourceView();
 				}
-				if (!MaterialInfo.NormalTextureFileName.empty())
+				if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Roughness))
 				{
-					if (UTexture* TextureData = Batch.Material->GetTexture(EMaterialTextureSlot::Normal))
-					{
-						NormalTextureSRV = TextureData->GetShaderResourceView();
-					}
-				}
-				else
-				{
-					if (UTexture* TextureData = UResourceManager::GetInstance().Load<UTexture>(GDataDir + "/Textures/NormalDefault.png"))
-					{
-						NormalTextureSRV = TextureData->GetShaderResourceView();
-					}
+					RoughnessTextureSRV = TextureData->GetShaderResourceView();
 				}
 			}			// --- RHI 상태 업데이트 ---
 			// 1. 텍스처(SRV) 바인딩
-			ID3D11ShaderResourceView* Srvs[2] = { AlbedoTextureSRV, NormalTextureSRV };
-			RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 2, Srvs);
+			ID3D11ShaderResourceView* Srvs[3] = { AlbedoTextureSRV, NormalTextureSRV , RoughnessTextureSRV};
+			RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 3, Srvs);
 
 			// 2. 샘플러 바인딩
 			ID3D11SamplerState* Samplers[2] = { DefaultSampler, DefaultSampler };

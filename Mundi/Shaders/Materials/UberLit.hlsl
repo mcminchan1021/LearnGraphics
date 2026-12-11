@@ -30,9 +30,6 @@ cbuffer ColorBuffer : register(b3)
 cbuffer PixelConstBuffer : register(b4)
 {
     FMaterial Material;         // 64 bytes
-    uint bHasMaterial;          // 4 bytes (HLSL)
-    uint bHasTexture;           // 4 bytes (HLSL)
-    uint bHasNormalTexture;
 };
 
 
@@ -46,8 +43,9 @@ cbuffer PixelConstBuffer : register(b4)
 
 Texture2D AlbedoTexture : register(t0);
 Texture2D NormalTexture : register(t1);
+Texture2D RoughnessTexture : register(t2);
 SamplerState AlbedoTextureSampler : register(s0);
-SamplerState NormalTextureSampler : register(s1);
+SamplerState LinearTextureSampler : register(s1);
 
 // --- 셰이더 입출력 구조체 ---
 struct VS_INPUT
@@ -121,7 +119,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     float3 Normal = normalize(Input.Normal);
 
     // 0.5, 0.5, 1.0 기본 바인딩하면 됨. 그럼 TBN변환 시 정점 노말이 나오고 아니면 정상변환됨.
-    Normal = NormalTexture.Sample(NormalTextureSampler, uv).xyz;
+    Normal = NormalTexture.Sample(LinearTextureSampler, uv).xyz;
     Normal = Normal * 2.0f - 1.0f;
     Normal.y = -Normal.y;
   
@@ -138,8 +136,9 @@ PS_OUTPUT mainPS(PS_INPUT Input)
 
     float3 LitColor = float3(0.0f, 0.0f, 0.0f);
     
+    float3 Packed = RoughnessTexture.Sample(LinearTextureSampler, uv).xyz;
     LitColor += CalculateCSMShadowFactor(Input.ViewPos, Input.WorldPos) * 
-        CalculateRadiance(DirectionalLight.Color * DirectionalLight.Radiance, -DirectionalLight.Direction, Normal, View, Albedo.xyz, Material.Roughness, Material.Metalic);
+        CalculateRadiance(DirectionalLight.Color * DirectionalLight.Radiance, -DirectionalLight.Direction, Normal, View, Albedo.xyz, Packed.y * Material.Roughness, Packed.z * Material.Metalic);
 
     for (int i = 0; i < PointLightCount; i++)
     {
@@ -156,14 +155,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     //    LitColor += CalculateShadowFactor(Input.WorldPos, SpotShadowMap, SpotShadowMapSampler) * CalculateSpotLight(g_SpotLightList[j], Input.WorldPos, Normal, viewDir, baseColor, true, specPower);
     //}
 
-    // 원본 알파 보존 (조명은 투명도에 영향 없음)
     float finalAlpha = Albedo.a;
-
-    // 머티리얼 투명도 적용 (0=불투명, 1=투명)
-    if (bHasMaterial)
-    {
-        finalAlpha *= (1.0f - Material.Transparency);
-    }
 
     Output.Color = float4(LitColor, finalAlpha);
     return Output;

@@ -2,6 +2,8 @@
 #include "PathUtils.h"
 
 #include "FbxLoader.h"
+#include "stb/stb_image.h"
+#include "stb/stb_image_write.h"
 #include "ResourceManager.h"
 #include "Material.h"
 #include "mikktspace.h"
@@ -385,6 +387,25 @@ void UFbxLoader::SetTangent(TArray<FNormalVertex>& CollectedVertices)
 		{
 			TArray<FNormalVertex>* Data = static_cast<TArray<FNormalVertex>*>(pContext->m_pUserData);
 			FNormalVertex* Vertex = &Data->at(iFace * 3 + iVert);
+			//if (std::isnan(fvTangent[0]) || std::isnan(fvTangent[1]) || std::isnan(fvTangent[2]))
+			//{
+			//	UE_LOG(ERROR, "Has Nan");
+			//}
+			//float lenSq = fvTangent[0] * fvTangent[0] + fvTangent[1] * fvTangent[1] + fvTangent[2] * fvTangent[2];
+			//if (lenSq < 1e-8f)
+			//{
+			//	float p[3], n[3], uv[2];
+
+			//	for (int i = 0; i < 3; i++)
+			//	{
+			//		pContext->m_pInterface->m_getPosition(pContext, p, iFace, i);
+			//		pContext->m_pInterface->m_getNormal(pContext, n, iFace, i);
+			//		pContext->m_pInterface->m_getTexCoord(pContext, uv, iFace, i);
+			//		std::printf("  i%d | Pos:(%.4f, %.4f, %.4f) | N:(%.4f, %.4f, %.4f) | UV:(%.4f, %.4f)\n",
+			//			i, p[0], p[1], p[2], n[0], n[1], n[2], uv[0], uv[1]);
+			//	}
+			//	//UE_LOG(ERROR, "Has Nan");
+			//}
 			Vertex->Tangent.X = fvTangent[0];
 			Vertex->Tangent.Y = fvTangent[1];
 			Vertex->Tangent.Z = fvTangent[2];
@@ -521,6 +542,20 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	Property = Material->FindProperty(FbxSurfaceMaterial::sShininess);
 	MaterialInfo.RoughnessTextureFileName = GetTexturePath(Property);
 
+	if (!MaterialInfo.MetalicTextureFileName.empty() || !MaterialInfo.RoughnessTextureFileName.empty())
+	{
+		if (MaterialInfo.MetalicTextureFileName == MaterialInfo.RoughnessTextureFileName)
+		{
+			MaterialInfo.MetalicTextureFileName = FString();
+		}
+		else
+		{
+			FString PackedTextureName = MaterialInfo.MaterialName + "_Packed";
+			PackingTextures(MaterialInfo.MetalicTextureFileName, MaterialInfo.RoughnessTextureFileName, PackedTextureName);
+			MaterialInfo.RoughnessTextureFileName = MaterialInfo.MaterialName + "_Packed";
+		}
+	}
+
 	Property = Material->FindProperty(FbxSurfaceMaterial::sEmissive);
 	MaterialInfo.EmissiveTextureFileName =   GetTexturePath(Property);
 
@@ -537,6 +572,34 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	NewMaterial->SetShaderMacros(Default->GetShaderMacros());
 	
 	UResourceManager::GetInstance().Add<UMaterial>(MaterialInfo.MaterialName, NewMaterial);
+}
+
+void UFbxLoader::PackingTextures(const FString& MetalicTextureName, const FString& RoughnessTextureName, const FString& PackedTextureName)
+{
+	int Width = 0;
+	int Height = 0;
+	int Channels = 0;
+	// 마지막 인자가 1이면 세 채널을 휘도 가중치로 평균내서 리턴. 알파는 버림.
+	// &Channels는 원본 채널 수 리턴
+	uint8_t* RoughData = RoughnessTextureName.empty() ? nullptr : stbi_load(RoughnessTextureName.c_str(), &Width, &Height, &Channels, 1);
+	uint8_t* MetalicData = MetalicTextureName.empty() ? nullptr : stbi_load(MetalicTextureName.c_str(), &Width, &Height, &Channels, 1);
+
+	TArray<uint8_t> OutData;
+	// R8G8B8이 없음
+	OutData.SetNum(Width * Height * 4);
+
+	for (int Index = 0; Index < Width * Height; Index++)
+	{
+		OutData[Index * 4] = 255;
+		OutData[Index * 4 + 1] = RoughData ? RoughData[Index] : 255;
+		OutData[Index * 4 + 2] = MetalicData ? MetalicData[Index] : 255;
+		OutData[Index * 4 + 3] = 255;
+	}
+
+	if (!stbi_write_png(PackedTextureName.c_str(), Width, Height, 4, OutData.data(), 4))
+	{
+		UE_LOG(ERROR, "UFbxLoader::PackingTextures: stb_write_png failed!");
+	}
 }
 
 void UFbxLoader::GetCacheData(FStaticMesh* ResultMesh, const FString& CacheFilePath)
