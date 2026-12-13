@@ -164,3 +164,4 @@ void UTexture::ReleaseResources()
 	Height = 0;
 	Format = DXGI_FORMAT_UNKNOWN;
 }
+

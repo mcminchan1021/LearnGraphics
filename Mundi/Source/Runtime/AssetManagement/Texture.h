@@ -26,7 +26,10 @@ public:
 
 	void ReleaseResources();
 
+	
+
 private:
+
 	FString CacheFilePath;  // 캐시된 소스 경로 (예: DerivedDataCache/cube_texture.png.dds)
 
 	ID3D11Texture2D* Texture2D;

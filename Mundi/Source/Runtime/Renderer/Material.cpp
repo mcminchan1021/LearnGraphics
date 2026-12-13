@@ -4,6 +4,7 @@
 #include "Texture.h"
 #include "ResourceManager.h"
 
+
 IMPLEMENT_CLASS(UMaterial)
 
 UMaterial::UMaterial()
@@ -127,8 +128,8 @@ void UMaterial::ResolveTextures()
 		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Normal)] = RM.Load<UTexture>(MaterialInfo.NormalTextureFileName, false);
 	else
 		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Normal)] = RM.Load<UTexture>(GDataDir + "/Textures/NormalDefault.png"); // 또는 기본 노멀 텍스처
-	if(!MaterialInfo.RoughnessTextureFileName.empty())
-		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Roughness)] = RM.Load<UTexture>(MaterialInfo.RoughnessTextureFileName, false);
+	if(!MaterialInfo.ORMTextureFileName.empty())
+		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Roughness)] = RM.Load<UTexture>(MaterialInfo.ORMTextureFileName, false);
 	else
 		// G 1 B 0으로 교체 필요
 		ResolvedTextures[static_cast<int32>(EMaterialTextureSlot::Roughness)] = RM.Load<UTexture>(GDataDir + "/Textures/White.png");

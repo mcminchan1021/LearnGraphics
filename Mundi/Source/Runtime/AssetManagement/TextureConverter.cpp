@@ -8,6 +8,27 @@
 #include <DirectXTex.h>
 #include <algorithm>
 
+std::wstring FTextureConverter::ConvertToWFilePath(const FString& FilePath)
+{
+	int needed = ::MultiByteToWideChar(CP_UTF8, 0, FilePath.c_str(), -1, nullptr, 0);
+	std::wstring WFilePath;
+	if (needed > 0)
+	{
+		WFilePath.resize(needed - 1);
+		::MultiByteToWideChar(CP_UTF8, 0, FilePath.c_str(), -1, WFilePath.data(), needed);
+	}
+	else
+	{
+		int needA = ::MultiByteToWideChar(CP_ACP, 0, FilePath.c_str(), -1, nullptr, 0);
+		if (needA > 0)
+		{
+			WFilePath.resize(needA - 1);
+			::MultiByteToWideChar(CP_ACP, 0, FilePath.c_str(), -1, WFilePath.data(), needA);
+		}
+	}
+	return WFilePath;
+}
+
 bool FTextureConverter::ConvertToDDS(
 	const FString& SourcePath,
 	const FString& OutputPath,
@@ -260,4 +281,151 @@ void FTextureConverter::EnsureCacheDirectoryExists(const FString& CachePath)
 			       WideToUTF8(Directory.wstring()).c_str());
 		}
 	}
+}
+
+
+
+
+
+
+bool SaveImageAsDDSTexture(const DirectX::Image& Image, const FString& TextureFilePath)
+{
+
+	HRESULT hr;
+
+	DirectX::ScratchImage MipChain;
+	hr = DirectX::GenerateMipMaps(Image, DirectX::TEX_FILTER_DEFAULT, 0, MipChain);
+
+	if (FAILED(hr))
+		return  false;
+
+	DirectX::ScratchImage Compressed;
+	hr = DirectX::Compress(
+		MipChain.GetImages(),
+		MipChain.GetImageCount(),
+		MipChain.GetMetadata(),
+		DXGI_FORMAT_BC1_UNORM,
+		DirectX::TEX_COMPRESS_PARALLEL | DirectX::TEX_COMPRESS_UNIFORM,
+		DirectX::TEX_THRESHOLD_DEFAULT,
+		Compressed
+	);
+	if (FAILED(hr))
+		return  false;
+
+	
+
+	return SUCCEEDED(DirectX::SaveToDDSFile(
+		Compressed.GetImages(),
+		Compressed.GetImageCount(),
+		Compressed.GetMetadata(),
+		DirectX::DDS_FLAGS_NONE,
+		FTextureConverter::ConvertToWFilePath(TextureFilePath).c_str()
+	));
+}
+
+bool LoadAsRGBA8(const FString& FileName, DirectX::ScratchImage& OutImageData)
+{
+	HRESULT hr = E_FAIL;
+
+	std::wstring WFilePath = FTextureConverter::ConvertToWFilePath(FileName);
+	
+	std::wstring Ext = std::filesystem::path(FileName).extension().wstring();
+	std::transform(Ext.begin(), Ext.end(), Ext.begin(), ::towlower);
+
+	DirectX::ScratchImage RawImage;
+	// tga라는 특정 포멧 (윈도우 OS에서 지원 안해서 따로 호출, 무조건 linear
+	if (Ext == L".tga")
+		hr = DirectX::LoadFromTGAFile(WFilePath.c_str(), nullptr, RawImage);
+	// 윈도우 OS에서 지원하는 jpg, png 등의 포멧 통칭
+	else
+		// IGNORE_LINEAR : 쓰기함수에서 사용, 이미지 포멧 무시하고 감마 변환 없이 그대로 저장(메타데이터도 linear로 바꿈)
+		// sRGB이미지에 OGNORE LINEAR쓰면 1/2.2제곱된 채로 저장돼서 나중에 읽을 때 문제생김
+		hr = DirectX::LoadFromWICFile(WFilePath.c_str(), DirectX::WIC_FLAGS_IGNORE_SRGB, nullptr, RawImage);
+
+	if (FAILED(hr))
+	{
+		return false;
+	}
+
+	if (RawImage.GetMetadata().format == DXGI_FORMAT_R8G8B8A8_UNORM)
+	{
+		// 얕은복사하고 RawImage 다 nullptr 참조하게 해버림
+		OutImageData = std::move(RawImage);
+		return true;
+	}
+
+	// 밉맵, 큐브맵은 서브리소스 여러장.
+	// TEX_FILTER는 축소하거나 밉맵 생성할 때 보간, 가장자리 어캐할지
+	// THRESHOLD는 아직 신경쓸 거 아님.
+	// R32, R16같은 타입의 경우 비율 유지해서 (R,0,0,255)로 매핑함. 정수 포맷은 실패함
+	return SUCCEEDED(DirectX::Convert(
+		RawImage.GetImages(),
+		RawImage.GetImageCount(),
+		RawImage.GetMetadata(),
+		DXGI_FORMAT_R8G8B8A8_UNORM,
+		DirectX::TEX_FILTER_DEFAULT,
+		DirectX::TEX_THRESHOLD_DEFAULT,
+		OutImageData
+	));
+
+}
+// static 
+bool FTextureConverter::PackORMTexture(const FString& AOTextureFileName, const FString& RoughnessTextureFileName, const FString& MetalicTextureFileName, const FString& PackedTextureFileName)
+{
+
+	DirectX::ScratchImage AOScratchImage, RoughnessScratchImage, MetalicScratchImage;
+	bool bHasAO = LoadAsRGBA8(AOTextureFileName, AOScratchImage);
+	bool bHasRoughness = LoadAsRGBA8(RoughnessTextureFileName, RoughnessScratchImage);
+	bool bHasMetalic = LoadAsRGBA8(MetalicTextureFileName, MetalicScratchImage);
+
+	if (!bHasAO && !bHasRoughness && !bHasMetalic)
+	{
+		return false;
+	}
+	else
+	{
+		DirectX::Image PackedImage;
+		// 밉맵레벨, 텍스처 배열 인덱스, 뎁스 슬라이스
+		const DirectX::Image* AOImage = bHasAO ? AOScratchImage.GetImage(0, 0, 0) : nullptr;
+		const DirectX::Image* RoughnessImage = bHasRoughness ? RoughnessScratchImage.GetImage(0, 0, 0) : nullptr;
+		const DirectX::Image* MetalicImage = bHasMetalic ? MetalicScratchImage.GetImage(0, 0, 0) : nullptr;
+
+		const DirectX::Image* Exist = bHasAO ? AOImage : (bHasRoughness ? RoughnessImage : (bHasMetalic ? MetalicImage : nullptr));
+
+		// 일단 해상도 모두 동일하다고 가정.
+		int Resolution[2]{ Exist->width, Exist->height };
+		// 채널당 1바이트
+		TArray<uint8_t> PackedData;
+		PackedData.SetNum(Resolution[0] * Resolution[1] * 4);
+
+		for (int Index = 0; Index < Resolution[0] * Resolution[1]; Index++)
+		{
+			// 채널당 1바이트 -> 픽셀당 4바이트 
+			// r채널 참조 -> 4 * PixelIndex + 0
+			// g채널 참조 -> 4 * PixelIndex + 1...
+			// 만약 채널당 2바이트라면 uint8이 아니라 uint16써야함.
+			// pixels가 uint8인 이유는 1바이트 단위로 주소연산하려고,
+			PackedData[Index * 4 + 0] = AOImage ? AOImage->pixels[Index * 4 + 0] : 255;
+			PackedData[Index * 4 + 1] = RoughnessImage ? RoughnessImage->pixels[Index * 4 + 0] : 255;
+			PackedData[Index * 4 + 2] = MetalicImage ? MetalicImage->pixels[Index * 4 + 0] : 255;
+			PackedData[Index * 4 + 3] = 255;
+		}
+		PackedImage.format = DXGI_FORMAT_R8G8B8A8_UNORM;
+		// BC압축할 거라서 4의 해상도를 4의 배수로 맞춰준다
+		PackedImage.width = (Resolution[0] + 3) & ~3;
+		PackedImage.height = (Resolution[1] + 3) & ~3;
+		PackedImage.pixels = PackedData.data();
+		// 가로 바이트수
+		PackedImage.rowPitch = 4 * PackedImage.width;
+		// 높이 바이트수
+		PackedImage.slicePitch = PackedImage.height * PackedImage.rowPitch;
+
+		return SaveImageAsDDSTexture(PackedImage, PackedTextureFileName);
+	}
+	return false;
+}
+
+bool FTextureConverter::PackAlbedoTexture(const FString& AlbedoTextureFileName, const FString& OpactiyTextureFileName)
+{
+	return false;
 }

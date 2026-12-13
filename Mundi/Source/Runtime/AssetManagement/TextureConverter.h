@@ -19,6 +19,8 @@
 class FTextureConverter
 {
 public:
+
+	static std::wstring ConvertToWFilePath(const FString& FilePath);
 	/**
 	 * @brief 원본 텍스처를 DDS 포맷으로 변환
 	 * @param SourcePath 원본 텍스처 파일 경로 (.png, .jpg, .tga 등)
@@ -71,6 +73,10 @@ public:
 	 */
 	static DXGI_FORMAT GetRecommendedFormat(bool bHasAlpha, bool bSRGB = true);
 
+
+	static bool PackORMTexture(const FString& AOTextureFileName, const FString& RoughnessTextureFileName, const FString& MetalicTextureFileName, const FString& PackedTextureFileName);
+	static bool PackAlbedoTexture(const FString& AlbedoTextureFileName, const FString& OpactiyTextureFileName);
+
 private:
 	// 인스턴스화 비활성화
 	FTextureConverter() = delete;
@@ -81,6 +87,8 @@ private:
 	 * @param CachePath 캐시 파일 경로
 	 */
 	static void EnsureCacheDirectoryExists(const FString& CachePath);
+
+
 
 	// 설정
 	static inline bool bShouldGenerateMipmaps = true;

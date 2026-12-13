@@ -15,10 +15,8 @@ struct FMaterialInfo
 
     FString AlbedoTextureFileName;
     FString NormalTextureFileName;
-    FString RoughnessTextureFileName;
-    FString MetalicTextureFileName;
+    FString ORMTextureFileName;
     FString EmissiveTextureFileName;
-    FString TransparencyTextureFileName;
 
     FVector TransmissionFilter = FVector::One(); // Tf
 
@@ -37,19 +35,15 @@ struct FMaterialInfo
         {
             Serialization::WriteString(Ar, Info.AlbedoTextureFileName);
             Serialization::WriteString(Ar, Info.NormalTextureFileName);
-            Serialization::WriteString(Ar, Info.MetalicTextureFileName);
-            Serialization::WriteString(Ar, Info.RoughnessTextureFileName);
+            Serialization::WriteString(Ar, Info.ORMTextureFileName);
             Serialization::WriteString(Ar, Info.EmissiveTextureFileName);
-            Serialization::WriteString(Ar, Info.TransparencyTextureFileName);
         }
         else if (Ar.IsLoading())
         {
             Serialization::ReadString(Ar, Info.AlbedoTextureFileName);
             Serialization::ReadString(Ar, Info.NormalTextureFileName);
-            Serialization::ReadString(Ar, Info.MetalicTextureFileName);
-            Serialization::ReadString(Ar, Info.RoughnessTextureFileName);
+            Serialization::ReadString(Ar, Info.ORMTextureFileName);
             Serialization::ReadString(Ar, Info.EmissiveTextureFileName);
-            Serialization::ReadString(Ar, Info.TransparencyTextureFileName);
         }
 
         Ar << Info.TransmissionFilter;

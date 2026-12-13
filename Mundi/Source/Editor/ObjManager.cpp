@@ -413,9 +413,6 @@ FStaticMesh* FObjManager::LoadObjStaticMeshAsset(const FString& PathFileName)
 		MaterialInfo.NormalTextureFileName =
 			ResolveAssetRelativePath(MaterialInfo.NormalTextureFileName, ObjBaseDir);
 
-		MaterialInfo.TransparencyTextureFileName =
-			ResolveAssetRelativePath(MaterialInfo.TransparencyTextureFileName, ObjBaseDir);
-
 		MaterialInfo.EmissiveTextureFileName =
 			ResolveAssetRelativePath(MaterialInfo.EmissiveTextureFileName, ObjBaseDir);
 	}
@@ -725,11 +722,6 @@ bool FObjImporter::LoadObjModel(const FString& InFileName, FObjInfo* const OutOb
 			{
 				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
 				OutMaterialInfos[MatCount - 1].AlbedoTextureFileName = TempTexturePath;
-			}
-			else if (line.rfind("map_d ", 0) == 0)
-			{
-				ParseTextureMapLine(line, 7, TempOptions, TempTexturePath);
-				OutMaterialInfos[MatCount - 1].TransparencyTextureFileName = TempTexturePath;
 			}
 			else if (line.rfind("map_Ke ", 0) == 0)
 			{

@@ -121,7 +121,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     // 0.5, 0.5, 1.0 기본 바인딩하면 됨. 그럼 TBN변환 시 정점 노말이 나오고 아니면 정상변환됨.
     Normal = NormalTexture.Sample(LinearTextureSampler, uv).xyz;
     Normal = Normal * 2.0f - 1.0f;
-    Normal.y = -Normal.y;
+   // Normal.y = -Normal.y;
   
     row_major float3x3 TBN;
     float3 BiTangent = Input.Tangent.w * cross(Input.Normal, Input.Tangent.xyz);
@@ -155,8 +155,7 @@ PS_OUTPUT mainPS(PS_INPUT Input)
     //    LitColor += CalculateShadowFactor(Input.WorldPos, SpotShadowMap, SpotShadowMapSampler) * CalculateSpotLight(g_SpotLightList[j], Input.WorldPos, Normal, viewDir, baseColor, true, specPower);
     //}
 
-    float finalAlpha = Albedo.a;
 
-    Output.Color = float4(LitColor, finalAlpha);
+    Output.Color = float4(LitColor, Albedo.a);
     return Output;
 }

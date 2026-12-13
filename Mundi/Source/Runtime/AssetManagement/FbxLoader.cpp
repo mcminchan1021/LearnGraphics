@@ -9,6 +9,7 @@
 #include "mikktspace.h"
 #include "WindowsBinReader.h"
 #include "WindowsBinWriter.h"
+#include "TextureConverter.h"
 #include <fbxsdk.h>
 #include <filesystem>
 
@@ -537,31 +538,31 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	MaterialInfo.NormalTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sReflectionFactor);
-	MaterialInfo.MetalicTextureFileName = GetTexturePath(Property);
+	FString MetalicTextureFileName = GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sShininess);
-	MaterialInfo.RoughnessTextureFileName = GetTexturePath(Property);
+	FString RoughnessTextureFileName = GetTexturePath(Property);
 
-	if (!MaterialInfo.MetalicTextureFileName.empty() || !MaterialInfo.RoughnessTextureFileName.empty())
+	if (!MetalicTextureFileName.empty() || !RoughnessTextureFileName.empty())
 	{
-		if (MaterialInfo.MetalicTextureFileName == MaterialInfo.RoughnessTextureFileName)
-		{
-			MaterialInfo.MetalicTextureFileName = FString();
-		}
-		else
-		{
-			FString PackedTextureName = MaterialInfo.MaterialName + "_Packed";
-			PackingTextures(MaterialInfo.MetalicTextureFileName, MaterialInfo.RoughnessTextureFileName, PackedTextureName);
-			MaterialInfo.RoughnessTextureFileName = MaterialInfo.MaterialName + "_Packed";
-		}
+		FString PackedTextureName = ParentFolderPath +"/" + MaterialInfo.MaterialName + "_ORM_Packed";
+		PackedTextureName = FTextureConverter::GetDDSCachePath(PackedTextureName);
+		FTextureConverter::PackORMTexture("", RoughnessTextureFileName, MetalicTextureFileName, PackedTextureName);
+		MaterialInfo.ORMTextureFileName = PackedTextureName;
 	}
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sEmissive);
 	MaterialInfo.EmissiveTextureFileName =   GetTexturePath(Property);
 
 	Property = Material->FindProperty(FbxSurfaceMaterial::sTransparencyFactor);
-	MaterialInfo.TransparencyTextureFileName =   GetTexturePath(Property);
+	FString TransparencyTextureFileName =   GetTexturePath(Property);
 
+	if (!TransparencyTextureFileName.empty())
+	{
+		FString PackedTextureName = MaterialInfo.MaterialName + "_Albedo_Packed";
+		PackingAlbedoOpacityTextures(MaterialInfo.AlbedoTextureFileName, TransparencyTextureFileName,PackedTextureName);
+		MaterialInfo.AlbedoTextureFileName = PackedTextureName;
+	}
 
 	MaterialInfos.Add(MaterialInfo);
 
@@ -574,7 +575,7 @@ void UFbxLoader::ExtractMaterialData(FbxSurfaceMaterial* Material)
 	UResourceManager::GetInstance().Add<UMaterial>(MaterialInfo.MaterialName, NewMaterial);
 }
 
-void UFbxLoader::PackingTextures(const FString& MetalicTextureName, const FString& RoughnessTextureName, const FString& PackedTextureName)
+void UFbxLoader::PackingORMTextures(const FString& MetalicTextureName, const FString& RoughnessTextureName, const FString& PackedTextureName)
 {
 	int Width = 0;
 	int Height = 0;
@@ -591,15 +592,39 @@ void UFbxLoader::PackingTextures(const FString& MetalicTextureName, const FStrin
 	for (int Index = 0; Index < Width * Height; Index++)
 	{
 		OutData[Index * 4] = 255;
+		uint8 data = RoughData ? RoughData[Index] : 255;
 		OutData[Index * 4 + 1] = RoughData ? RoughData[Index] : 255;
 		OutData[Index * 4 + 2] = MetalicData ? MetalicData[Index] : 255;
+		data = MetalicData ? MetalicData[Index] : 255;
 		OutData[Index * 4 + 3] = 255;
 	}
 
+	stbi_image_free(RoughData);
+	stbi_image_free(MetalicData);
+	
 	if (!stbi_write_png(PackedTextureName.c_str(), Width, Height, 4, OutData.data(), 4))
 	{
 		UE_LOG(ERROR, "UFbxLoader::PackingTextures: stb_write_png failed!");
 	}
+}
+
+void UFbxLoader::PackingAlbedoOpacityTextures(const FString& AlbedoTextureName, const FString& TransparencyTextureName, const FString& PackedTextureName)
+{
+	int Width = 0;
+	int Height = 0;
+	int Channels = 0;
+	// 3채널인 경우 알파 255로 채워서 리턴해줌
+	uint8_t* AlbedoData = stbi_load(AlbedoTextureName.c_str(), &Width, &Height, &Channels, 4);
+	uint8_t* OpacityData = stbi_load(TransparencyTextureName.c_str(), &Width, &Height, &Channels, 1);
+
+	for (int Index = 0; Index < Width * Height; Index++)
+	{
+		AlbedoData[Index * 4 + 3] = OpacityData[Index];
+	}
+
+	stbi_write_png(PackedTextureName.c_str(), Width, Height, 4, AlbedoData, Width * 4);
+	stbi_image_free(AlbedoData);
+	stbi_image_free(OpacityData);
 }
 
 void UFbxLoader::GetCacheData(FStaticMesh* ResultMesh, const FString& CacheFilePath)

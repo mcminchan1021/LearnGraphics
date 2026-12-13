@@ -28,7 +28,8 @@ private:
 	// eAllSame일때 true 리턴
 	bool CollectMaterialData(FbxMesh* Mesh, TMap<FbxSurfaceMaterial*, TArray<uint32>>& MaterialIndices);
 	void ExtractMaterialData(FbxSurfaceMaterial* Material);
-	void PackingTextures(const FString& MetalicTextureName, const FString& RoughnessTextureName, const FString& PackedTextureName);
+	void PackingORMTextures(const FString& MetalicTextureName, const FString& RoughnessTextureName, const FString& PackedTextureName);
+	void PackingAlbedoOpacityTextures(const FString& AlbedoTextureName, const FString& TransparencyTextureName, const FString& PackedTextureName);
 
 	void GetCacheData(FStaticMesh* ResultMesh, const FString& CacheFilePath);
 

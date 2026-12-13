@@ -417,7 +417,7 @@ bool FShadowRenderer::CreateDirectionalShadowSampler(ID3D11Device* Device)
 	ShadowSamplerDesc.BorderColor[2] = 1.0f;
 	ShadowSamplerDesc.BorderColor[3] = 1.0f;
 	ShadowSamplerDesc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
-	// 내가 지정한 값이랑 텍셀 값이랑 비교해서 크거나 같으면 참 (reversed z) 
+	// 내가 지정한 값이랑 텍셀 값이랑 비교해서 내가 지정한 값이 작으면 참
 	ShadowSamplerDesc.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;
 	// 밉맵 쓰는 경우 카메라 거리에 따라 접근할 수 있는 밉맵 최소, 최대 레벨
 	ShadowSamplerDesc.MinLOD = .0f;
@@ -434,7 +434,7 @@ bool FShadowRenderer::CreateDirectionalShadowRasterizer(ID3D11Device* Device)
 {
 	D3D11_RASTERIZER_DESC ShadowRasterizerDesc{};
 	ShadowRasterizerDesc.CullMode = D3D11_CULL_BACK;
-	ShadowRasterizerDesc.DepthBias = 1000;
+	ShadowRasterizerDesc.DepthBias = 2;
 	ShadowRasterizerDesc.DepthBiasClamp = 0.0f;
 	ShadowRasterizerDesc.SlopeScaledDepthBias = 1.5f;
 	ShadowRasterizerDesc.FillMode = D3D11_FILL_SOLID;
