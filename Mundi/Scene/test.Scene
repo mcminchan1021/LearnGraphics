@@ -3,9 +3,10 @@
     "22" : {
       "Name" : "Directional Light Actor",
       "OwnedComponents" : [{
+          "AngularRadius" : 0.999900,
           "Id" : 23,
-          "Intensity" : 1.000000,
-          "LightColor" : [1.000000, 1.000000, 1.000000, 1.000000],
+          "Intensity" : 30.000000,
+          "LightColor" : [0.196078, 0.196078, 0.196078, 1.000000],
           "ParentId" : 0,
           "RelativeLocation" : [0.000000, 0.000000, 0.000000],
           "RelativeRotationEuler" : [-62.900280, 16.769619, -62.900280],
@@ -40,39 +41,39 @@
       "RootComponentId" : 25,
       "Type" : "AAmbientLightActor"
     },
-    "642" : {
+    "653" : {
       "Name" : "스태틱 메시_0",
       "OwnedComponents" : [{
-          "Id" : 643,
+          "Id" : 654,
           "MaterialSlots" : [{
-              "AssetPath" : "Dark",
+              "AssetPath" : "Clean",
               "Type" : "UMaterial"
             }, {
-              "AssetPath" : "Unity_Material",
+              "AssetPath" : "Glass",
               "Type" : "UMaterial"
             }],
           "ParentId" : 0,
-          "RelativeLocation" : [1.532815, -1.532816, 1.173165],
-          "RelativeRotationEuler" : [0.000000, -0.000000, 0.000000],
+          "RelativeLocation" : [2.646369, -3.370249, 0.905807],
+          "RelativeRotationEuler" : [-0.000000, -0.000000, 163.556061],
           "RelativeScale" : [1.000000, 1.000000, 1.000000],
-          "StaticMesh" : "Data/SM_Untitled.fbx",
+          "StaticMesh" : "Data/FBXModel/SM_Radio.fbx",
           "Type" : "UStaticMeshComponent",
           "bHiddenInGame" : false,
           "bIsActive" : true,
           "bIsVisible" : true,
           "bTickEnabled" : false
         }],
-      "RootComponentId" : 643,
+      "RootComponentId" : 654,
       "Type" : "AStaticMeshActor"
     }
   },
-  "NextUUID" : 649,
+  "NextUUID" : 662,
   "PerspectiveCamera" : {
     "FOV" : [60.000000],
     "FarClip" : [50.000000],
-    "Location" : [-5.000000, 5.000000, 5.000000],
+    "Location" : [0.074406, -5.065219, 1.214732],
     "NearClip" : [0.100000],
-    "Rotation" : [0.000000, 22.500000, -45.000000]
+    "Rotation" : [0.000000, -1.300001, 62.200184]
   },
   "Version" : 1
 }

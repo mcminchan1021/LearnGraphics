@@ -22,7 +22,7 @@ public:
 	float GetIntensity() const { return Intensity; }
 
 	void SetLightColor(const FLinearColor& InColor) { LightColor = InColor; }
-	const FLinearColor& GetLightColor() const { return LightColor; }
+	const FLinearColor& GetLightColor() const;
 
 	// Virtual Interface
 	virtual void UpdateLightData();

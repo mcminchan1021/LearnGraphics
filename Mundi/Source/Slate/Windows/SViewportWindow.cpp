@@ -397,6 +397,9 @@ void SViewportWindow::LoadToolbarIcons(ID3D11Device* Device)
 	IconBVH = NewObject<UTexture>();
 	IconBVH->Load(GDataDir + "/Icon/Viewport_BVH.png", Device);
 
+	IconBloom = NewObject<UTexture>();
+	IconBloom->Load(GDataDir + "/Icon/Viewport_Bloom.png", Device);
+
 	IconGrid = NewObject<UTexture>();
 	IconGrid->Load(GDataDir + "/Icon/Viewport_Grid.png", Device);
 
@@ -1588,6 +1591,23 @@ void SViewportWindow::RenderShowFlagDropdownMenu()
 			ImGui::SetTooltip("포그 효과를 표시합니다.");
 		}
 
+		bool bBloom = RenderSettings.IsShowFlagEnabled(EEngineShowFlags::SF_Bloom);
+		if (ImGui::Checkbox("##Bloom", &bBloom))
+		{
+			RenderSettings.ToggleShowFlag(EEngineShowFlags::SF_Bloom);
+		}
+		ImGui::SameLine();
+		if (IconBloom && IconBloom->GetShaderResourceView())
+		{
+			ImGui::Image((void*)IconBloom->GetShaderResourceView(), IconSize);
+			ImGui::SameLine(0, 4);
+		}
+		ImGui::Text("블룸");
+		if (ImGui::IsItemHovered())
+		{
+			ImGui::SetTooltip("블룸 효과를 사용합니다");
+		}
+		
 		// Bounds
 		bool bBounds = RenderSettings.IsShowFlagEnabled(EEngineShowFlags::SF_BoundingBoxes);
 		if (ImGui::Checkbox("##Bounds", &bBounds))

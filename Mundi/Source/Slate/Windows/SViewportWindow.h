@@ -87,6 +87,7 @@ private:
     UTexture* IconStats = nullptr;
     UTexture* IconHide = nullptr;
     UTexture* IconBVH = nullptr;
+    UTexture* IconBloom = nullptr;
     UTexture* IconGrid = nullptr;
     UTexture* IconDecal = nullptr;
     UTexture* IconStaticMesh = nullptr;

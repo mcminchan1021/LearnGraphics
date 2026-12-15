@@ -85,7 +85,10 @@ void FSceneRenderer::Render()
 		GWorld->GetLightManager()->UpdateLightBuffer(RHIDevice);	//라이트 구조체 버퍼 업데이트, 바인딩
 		RenderLitPath();
 		RenderSky();
-		OwnerRenderer->GetBloomRenderer().RenderBloomPass(RHIDevice);
+		if (World->GetRenderSettings().IsShowFlagEnabled(EEngineShowFlags::SF_Bloom))
+		{
+			OwnerRenderer->GetBloomRenderer().RenderBloomPass(RHIDevice);
+		}
 		RenderPostProcessingPasses();	// 후처리 체인 실행
 	}
 	else if (View->ViewMode == EViewModeIndex::VMI_Unlit)
@@ -974,11 +977,20 @@ void FSceneRenderer::CompositeToBackBuffer()
 		return; // 가드가 자동으로 스왑을 되돌리고 SRV를 해제해줌
 	}
 
-	ID3D11ShaderResourceView* BloomSRV = OwnerRenderer->GetBloomRenderer().GetBloomSRV();
-	if (BloomSRV)
+	if (World->GetRenderSettings().IsShowFlagEnabled(EEngineShowFlags::SF_Bloom))
 	{
-		RHIDevice->GetDeviceContext()->PSSetShaderResources(1, 1, &BloomSRV);
-		RHIDevice->PSSetClampSampler(1);
+		ID3D11ShaderResourceView* BloomSRV = OwnerRenderer->GetBloomRenderer().GetBloomSRV();
+
+		if (BloomSRV)
+		{
+			RHIDevice->GetDeviceContext()->PSSetShaderResources(1, 1, &BloomSRV);
+			RHIDevice->PSSetClampSampler(1);
+		}
+	}
+	else
+	{
+		RHIDevice->GetDeviceContext()->PSSetShaderResources(1, 1, &SourceSRV);
+		RHIDevice->GetDeviceContext()->PSSetSamplers(1, 1, &SamplerState);
 	}
 	// 4. 셰이더 리소스 바인딩
 	RHIDevice->GetDeviceContext()->PSSetShaderResources(0, 1, &SourceSRV);
